@@ -40,11 +40,12 @@ namespace ISinapsiNetworking.Core
         public bool Multicast;
         /// <summary>Ping senza risposta ma una porta TCP di controllo (80, 443, 445, 22, 3389) ha risposto (aperta o rifiutata): host acceso.</summary>
         public bool TcpAlive;
+        public readonly List<string> FoundBy = new List<string>();   // 16.15: metodi che hanno trovato l'apparato (ARP, ping, porta, UDP, mDNS...)
         /// <summary>Copia mostrata appena l'host è rilevato: nome, NetBIOS e porte arrivano dopo (seconda fase).</summary>
         public bool Partial;
 
         public bool Alive => PingOk || Mac.Length > 0 || Multicast || TcpAlive;
-        public string State => PingOk ? "attivo" : Mac.Length > 0 ? "attivo (solo ARP)" : Multicast ? "attivo (mDNS/UPnP)" : Open.Count > 0 ? "porte aperte (ping filtrato)" : TcpAlive ? "attivo (risponde su TCP, ping filtrato)" : "nessuna risposta";
+        public string State => (PingOk ? "attivo" : Mac.Length > 0 ? "attivo (solo ARP)" : Multicast ? "attivo (mDNS/UPnP)" : Open.Count > 0 ? "porte aperte (ping filtrato)" : TcpAlive ? "attivo (risponde su TCP, ping filtrato)" : "nessuna risposta") + (FoundBy.Count > 0 ? " · trovato con: " + string.Join(", ", FoundBy) : "");
 
         /// <summary>Istantanea della fase di rilevamento (oggetto separato: l'originale continua a essere arricchito in parallelo).</summary>
         public HostResult Snapshot() => new HostResult { Ip = Ip, PingOk = PingOk, Rtt = Rtt, Ttl = Ttl, Mac = Mac, Vendor = Vendor, Name = Name, Multicast = Multicast, TcpAlive = TcpAlive, IsNew = IsNew, Partial = true };

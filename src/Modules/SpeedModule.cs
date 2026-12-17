@@ -32,6 +32,8 @@ namespace ISinapsiNetworking.Modules
         public int Order => 6;
         private NkContext _ctx = null!;
         private TabControl _tabs = null!;
+        private ScrollViewer _netScroll = null!;
+        internal ScrollViewer InternetScroll => _netScroll;
         // Internet
         private ComboBox _engine = null!, _servers = null!; private CheckBox _adaptive = null!;
         private TextBox _custom = null!, _netLog = null!;
@@ -61,7 +63,8 @@ namespace ISinapsiNetworking.Modules
         public Control CreateView()
         {
             _tabs = new TabControl { Margin = new Thickness(12) };
-            _tabs.Items.Add(new TabItem { Header = "Internet", Content = new ScrollViewer { Content = InternetView() } });
+            _netScroll = new ScrollViewer { Name = "st-internet-scroll", Content = InternetView() };
+            _tabs.Items.Add(new TabItem { Header = "Internet", Content = _netScroll });
             _tabs.Items.Add(new TabItem { Header = "LAN (tra due host)", Content = new ScrollViewer { Content = LanView() } });
             _tabs.Items.Add(new TabItem { Header = "Storico", Content = new ScrollViewer { Content = HistoryView() } });
             return _tabs;
@@ -78,20 +81,22 @@ namespace ISinapsiNetworking.Modules
             _engine = Ui.Combo(330, new object[] { "Automatico: server più vicino (Italia per primi, riserva Cloudflare)", "Cloudflare (speed.cloudflare.com)", "LibreSpeed: scegli il server", "LibreSpeed: server personalizzato (URL)" }, 0);
             _engine.Name = "st-motore";
             _servers = new ComboBox { Name = "st-server", Width = 420, Margin = new Thickness(0, 0, 8, 6), PlaceholderText = "Carica l'elenco dei server LibreSpeed", IsEnabled = false };
-            var load = Ui.Btn("Carica server", () => _ = LoadServers()); load.Name = "st-carica-server";
+            var load = Ui.Btn("Carica server", () => _ = LoadServers()); load.Name = "st-carica-server"; ToolTip.SetTip(load, "Scarica l'elenco dei server LibreSpeed pubblici e misura la latenza di ciascuno.");
             _custom = Ui.Input(_ctx.Data.LibreSpeedCustom, 330, "https://speedtest.esempio.it/backend/"); _custom.Name = "st-url"; _custom.IsEnabled = false;
             _engine.SelectionChanged += (o, e) => { _servers.IsEnabled = _engine.SelectedIndex == 2; _custom.IsEnabled = _engine.SelectedIndex == 3; };
             _secs = Num("st-durata", 5, 30, 12); _streams = Num("st-flussi", 1, 16, 8);
             _adaptive = Ui.Check("Flussi e durata adattivi (8-16 flussi, fine appena la velocità è stabile)"); _adaptive.Name = "st-adattivo"; _adaptive.IsChecked = true;
-            _start = Ui.Btn("▶ Avvia speed test", () => _ = RunInternet(), true); _start.Name = "st-avvia";
-            _stop = Ui.Btn("■ Ferma", () => _cts?.Cancel()); _stop.Name = "st-ferma"; _stop.IsEnabled = false;
+            _start = Ui.Btn("▶ Avvia speed test", () => _ = RunInternet(), true); _start.Name = "st-avvia"; ToolTip.SetTip(_start, "Avvia la misura di ping, jitter, download e upload verso il server scelto.");
+            _stop = Ui.Btn("■ Ferma", () => _cts?.Cancel()); _stop.Name = "st-ferma"; _stop.IsEnabled = false; ToolTip.SetTip(_stop, "Interrompe subito lo speed test in corso.");
             _opNet = new OperationBar(_ctx, "speedtest-internet", "speed test Internet") { Result = InternetReport }; _opNet.Cancel = () => _cts?.Cancel(); _opNet.ShowStopButton = false;
             _phase = Ui.Label("Pronto.", true);
             _live = new TextBlock { Text = "", FontSize = Ui.Fs(34), FontWeight = FontWeight.Bold, Foreground = Ui.Lime, Margin = new Thickness(0, 2, 0, 2) };
             _server = new TextBlock { Text = "Server: Cloudflare speed.cloudflare.com", Foreground = Ui.Text, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4), Name = "st-server-mostrato" };
             _result = new TextBlock { Text = "", Foreground = Ui.Text, FontFamily = Ui.Mono, FontSize = Ui.Fs(14), TextWrapping = TextWrapping.Wrap, Name = "st-risultato" };
             _netLog = Ui.Output(); _netLog.Height = 160; _netLog.IsTabStop = false;
-            _gauge = new ResponsiveChart { Name = "st-tachimetro", Design = new Size(600, 380), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 6) };
+            // 16.18: l'aggiunta di righe nel log non deve mai trascinare lo ScrollViewer esterno tagliando tachimetro e grafici
+            _netLog.AddHandler(Control.RequestBringIntoViewEvent, (_, e) => e.Handled = true);
+            _gauge = new ResponsiveChart { Name = "st-tachimetro", Design = new Size(600, 380), ViewportCap = 0.46, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 6) };
             _picker = new NicPicker(_ctx, "speedtest", "st");
             _stLabel = Ui.Input(_ctx.Data.SpeedLabel, 300, "facoltativa, es. Ufficio 2 – Wi-Fi 5 GHz"); _stLabel.Name = "st-etichetta";
             ResetGauge();
@@ -101,12 +106,14 @@ namespace ISinapsiNetworking.Modules
                 Children =
                 {
                     Ui.Card(new StackPanel { Children = {
+                        (_stConfig = new StackPanel { Name = "st-impostazioni", Children = {
                         Ui.Row(Ui.Label("Motore"), _engine, Ui.Label("Durata max s"), _secs, Ui.Label("Flussi iniziali"), _streams), _adaptive,
                         Ui.Row(Ui.Label("Server LibreSpeed"), _servers, load),
                         Ui.Row(Ui.Label("URL personalizzato"), _custom, Ui.Label("cartella con garbage.php, empty.php e getIP.php", true)),
                         _picker,
                         Ui.Row(Ui.Label("Etichetta / luogo"), _stLabel, Ui.Label("salvata nello storico locale con ogni risultato", true)),
-                        Ui.Row(_start, _stop),
+                        } }),
+                        Ui.Row(_start, _stop, CfgBtn()),
                         _opNet, _phase,
                     } }),
                     Ui.Card(new StackPanel { Children = { GaugeRow(), _server, _live, _result } }),
@@ -120,7 +127,15 @@ namespace ISinapsiNetworking.Modules
             };
         }
 
-        private void NetLog(string s) => Post(() => { var t = (_netLog.Text ?? "") + $"[{DateTime.Now:HH:mm:ss}] {s}\n"; if (t.Length > 100_000) t = t.Substring(t.Length - 80_000); _netLog.Text = t; _netLog.CaretIndex = t.Length; });
+        // 16.16: durante il test le impostazioni si richiudono, così tachimetro, grafici e risultati restano interi a schermo
+        private StackPanel _stConfig = null!; private Button _stCfgBtn = null!;
+        internal bool SettingsVisible => _stConfig.IsVisible;
+        internal void ShowSettings(bool show) { _stConfig.IsVisible = show; _stCfgBtn.Content = show ? "⚙ Nascondi impostazioni" : "⚙ Mostra impostazioni"; if (!show) ScrollInternetTop(); }
+        internal void ScrollInternetTop() { if (_netScroll == null) return; _netScroll.Offset = new Vector(0, 0); Dispatcher.UIThread.Post(() => { if (_netScroll != null) _netScroll.Offset = new Vector(0, 0); }, DispatcherPriority.Background); }
+        private Button CfgBtn() { _stCfgBtn = Ui.Btn("⚙ Nascondi impostazioni", () => ShowSettings(!_stConfig.IsVisible)); _stCfgBtn.Name = "st-impostazioni-mostra"; ToolTip.SetTip(_stCfgBtn, "Mostra o nasconde le impostazioni del test per lasciare più spazio a tachimetro e grafici."); return _stCfgBtn; }
+
+        private void NetLog(string s) => Post(() => { var t = (_netLog.Text ?? "") + $"[{DateTime.Now:HH:mm:ss}] {s}\n"; if (t.Length > 100_000) t = t.Substring(t.Length - 80_000); _netLog.Text = t; });
+        internal void NetLogForTest(string s) => NetLog(s);
         private static void Post(Action a) { if (Dispatcher.UIThread.CheckAccess()) a(); else Dispatcher.UIThread.Post(a); }
 
         private async Task LoadServers()
@@ -182,7 +197,7 @@ namespace ISinapsiNetworking.Modules
         {
             _cts?.Cancel();
             var cts = _cts = new CancellationTokenSource();
-            _start.IsEnabled = false; _stop.IsEnabled = true; _live.Text = ""; _result.Text = "";
+            _start.IsEnabled = false; _stop.IsEnabled = true; _live.Text = ""; _result.Text = ""; ShowSettings(false); ScrollInternetTop();
             _ctx.Data.SpeedLabel = TechStamp.Clean(_stLabel.Text, 120); _ctx.Save();
             BeginGauge();
             _opNet.Start("Scelta del server", indeterminate: true);
@@ -292,8 +307,8 @@ namespace ISinapsiNetworking.Modules
         }
         private Control GaugeRow()
         {
-            _pingChart = new ResponsiveChart { Name = "st-grafico-ping", HeightRatio = 0.4, MinChartHeight = 170, MaxChartHeight = 260, MaxChartWidth = 760, Margin = new Thickness(0, 4, 0, 4) };
-            _jitterChart = new ResponsiveChart { Name = "st-grafico-jitter", HeightRatio = 0.4, MinChartHeight = 170, MaxChartHeight = 260, MaxChartWidth = 760, Margin = new Thickness(0, 4, 0, 6) };
+            _pingChart = new ResponsiveChart { Name = "st-grafico-ping", HeightRatio = 0.4, ViewportCap = 0.22, MinChartHeight = 150, MaxChartHeight = 250, MaxChartWidth = 760, Margin = new Thickness(0, 4, 0, 4) };
+            _jitterChart = new ResponsiveChart { Name = "st-grafico-jitter", HeightRatio = 0.4, ViewportCap = 0.22, MinChartHeight = 150, MaxChartHeight = 250, MaxChartWidth = 760, Margin = new Thickness(0, 4, 0, 6) };
             _pingChart.SetRenderer((w, h, sc) => PingChart.Render(_live0, w, h, sc, false, "Ping per campione", _liveCap, _grow));
             _jitterChart.SetRenderer((w, h, sc) => PingChart.RenderJitter(_live0, w, h, sc, false, "Jitter per campione |Δ ping|", _liveCap, _grow));
             _chartsCol = new Grid { Name = "st-grafici-ping-jitter", RowDefinitions = new RowDefinitions("Auto,Auto") };
@@ -322,8 +337,8 @@ namespace ISinapsiNetworking.Modules
         {
             _sPort = Num("lan-porta-server", 1024, 65535, _ctx.Data.LanSpeedPort is >= 1024 and <= 65535 ? _ctx.Data.LanSpeedPort : LanProto.DefaultPort, 120);
             _sIdle = Num("lan-timeout", 1, 60, 10);
-            _sStart = Ui.Btn("▶ Avvia server temporaneo", StartServer, true); _sStart.Name = "lan-avvia-server";
-            _sStop = Ui.Btn("■ Ferma server", () => _srv?.Stop()); _sStop.Name = "lan-ferma-server"; _sStop.IsEnabled = false;
+            _sStart = Ui.Btn("▶ Avvia server temporaneo", StartServer, true); _sStart.Name = "lan-avvia-server"; ToolTip.SetTip(_sStart, "Avvia un server temporaneo su questo PC per misurare la velocità reale in LAN da un altro PC.");
+            _sStop = Ui.Btn("■ Ferma server", () => _srv?.Stop()); _sStop.Name = "lan-ferma-server"; _sStop.IsEnabled = false; ToolTip.SetTip(_sStop, "Ferma il server LAN temporaneo.");
             _token = new TextBlock { Text = "", Margin = new Thickness(4, 0, 18, 0), FontSize = Ui.Fs(30), FontWeight = FontWeight.Bold, FontFamily = Ui.Mono, Foreground = Ui.Lime, Name = "lan-token" };
             _srvState = Ui.Label("Server fermo. Nessun servizio installato: ascolta solo mentre è avviato.", true);
             _fwOpen = Ui.Btn("Apri la porta nel firewall (temporanea, UAC)…", () => _ = OpenFirewall()); _fwOpen.Name = "lan-firewall-apri";
@@ -342,7 +357,7 @@ namespace ISinapsiNetworking.Modules
             _cSecs = Num("lan-durata", 1, 60, 10); _cStreams = Num("lan-flussi", 1, 8, 4); _cRate = Num("lan-banda", 1, 5000, 100, 120); _cSize = Num("lan-pacchetto", 64, 1472, 1200, 120);
             void ProtoUi() { var udp = _cProto.SelectedIndex == 1; _cStreams.IsEnabled = !udp; _cRate.IsEnabled = udp; _cSize.IsEnabled = udp; }
             _cProto.SelectionChanged += (o, e) => ProtoUi(); ProtoUi();
-            _cStart = Ui.Btn("▶ Avvia prova", () => _ = RunClient(), true); _cStart.Name = "lan-avvia";
+            _cStart = Ui.Btn("▶ Avvia prova", () => _ = RunClient(), true); _cStart.Name = "lan-avvia"; ToolTip.SetTip(_cStart, "Avvia la prova di velocità LAN verso il server temporaneo indicato.");
             _opLan = new OperationBar(_ctx, "speedtest-lan", "prova LAN") { Result = LanReport }; _opLan.Cancel = () => _lanCts?.Cancel();
             _opSrv = new OperationBar(_ctx, "speedtest-lan-server", "server temporaneo") { Result = () => (_lanLog.Text ?? "").Trim().Length == 0 ? null : new SimpleReport { Title = "Speed test LAN - registro del server", Subtitle = _srvStarted.ToString("dd/MM/yyyy HH:mm"), Created = _srvStarted,
                 Rows = new List<(string, string)> { ("Porta", ((int)(_sPort.Value ?? LanProto.DefaultPort)).ToString()), ("Firewall", _fwState.Text ?? "") }, Details = (_lanLog.Text ?? "").Replace("\r", "").Split('\n').Where(l => l.Length > 0).ToList(), Notes = "Il token non viene salvato." } };

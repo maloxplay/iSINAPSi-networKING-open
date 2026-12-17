@@ -31,7 +31,7 @@ static partial class Alpha167
     static void RunA1610()
     {
         // versione e nomi
-        True(Brand.Version == "0.1.0-alpha16.11-test", "versione 0.1.0-alpha16.11-test");
+        True(Brand.Version == "0.1.0-alpha16.18-gpl", "versione 0.1.0-alpha16.18-gpl");
         True(Brand.Name == "iSINAPSi | networKING" && Brand.NameTm == "iSINAPSi | networKING", "nome visualizzato «iSINAPSi | networKING»");
         True(Brand.Slug == "iSINAPSi-networKING", "slug di cartelle e file invariato");
         True(Brand.Purpose.StartsWith("networKING è un software per valutare le prestazioni") && Brand.Purpose.EndsWith("cablati e wireless."), "scopo del prodotto");

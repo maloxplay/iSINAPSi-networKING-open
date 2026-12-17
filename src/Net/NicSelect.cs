@@ -92,6 +92,21 @@ namespace ISinapsiNetworking.Net
             return "la scheda collegata (" + string.Join(", ", up.Select(c => c.Name + " " + c.IpText)) + ") non ha un gateway predefinito: controllare la rete o sceglierla a mano.";
         }
 
+        /// <summary>
+        /// 16.16 · Ordine comune degli elenchi di schede: 0 = attiva reale con gateway e rotta predefinita (quella in uso), 1 = attiva reale
+        /// con gateway, 2 = altra attiva reale, 3 = VPN/virtuale attiva (Tailscale, ZeroTier, Hyper-V…), 4 = scollegata o disattivata.
+        /// </summary>
+        public static int Rank(NicCandidate c)
+        {
+            if (!c.Up) return 4;
+            if (c.Virtual) return 3;
+            if (c.Gateway != 0 && c.Ip != 0) return c.BestRoute ? 0 : 1;
+            return 2;
+        }
+        /// <summary>16.16 · Schede attive e connesse SEMPRE in cima: Rank, poi cablata prima della Wi-Fi, poi nome.</summary>
+        public static List<NicCandidate> Order(IEnumerable<NicCandidate> all) =>
+            all.OrderBy(Rank).ThenBy(c => c.Wireless ? 1 : 0).ThenBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
+
         /// <summary>Etichetta completa per i selettori: nome, tipo, IP, gateway, stato, velocità, marcatori.</summary>
         public static string Describe(NicCandidate c, bool recommended = false) =>
             $"{(recommended ? "★ " : "")}{c.Name} · {c.Kind}" + (c.Ip != 0 ? " · " + c.IpText : " · senza IP") + (c.Gateway != 0 ? " · gw " + c.GatewayText : "") +
@@ -137,7 +152,7 @@ namespace ISinapsiNetworking.Net
                 }
                 catch { }
             }
-            return l;
+            return Order(l); // 16.16: attive e connesse per prime
         }
 
         public static uint S2U(IPAddress a) { var b = a.GetAddressBytes(); return b.Length == 4 ? (uint)(b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]) : 0; }

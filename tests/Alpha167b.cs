@@ -299,7 +299,7 @@ static partial class Alpha167
             True(back.Company == "Persist Srl" && back.Contacts == "c" && back.LogoFile == "logo.png" && back.LogoOriginalName == "orig.png", "personalizzazione salvata e riletta nelle impostazioni portable");
             // azzera
             ReportBranding.RemoveLogoFiles(d2, dir); True(!File.Exists(Path.Combine(dir, "logo.svg")) && d2.LogoFile == "", "rimozione del logo: file copiato eliminato");
-            True(Brand.Version == "0.1.0-alpha16.11-test" && Brand.Powered == "developed by Manuele Cesarini overnext" && Brand.PoweredCustom == "developed by iSINAPSi", "versione e crediti");
+            True(Brand.Version == "0.1.0-alpha16.18-gpl" && Brand.Powered == "developed by Manuele Cesarini overnext" && Brand.PoweredCustom == "developed by iSINAPSi", "versione e crediti");
         }
         finally { ReportBranding.Clear(); try { Directory.Delete(dir, true); } catch { } }
     }

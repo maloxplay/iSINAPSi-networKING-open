@@ -18,6 +18,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using ISinapsiNetworking.Core;
 using ISinapsiNetworking.UI;
+using ISinapsiNetworking.Net.Cctv;
 
 namespace ISinapsiNetworking.Modules
 {
@@ -76,6 +77,7 @@ namespace ISinapsiNetworking.Modules
         private OperationBar _op = null!;
         private Button _start = null!, _stop = null!;
         private TextBlock _summary = null!;
+        internal Border IsolationHint = null!;
         private CancellationTokenSource? _cts;
         private DateTime _scanStart;
         /// <summary>Profilo in uso (copia di lavoro: le modifiche da "Opzioni" non toccano i predefiniti).</summary>
@@ -108,30 +110,30 @@ namespace ISinapsiNetworking.Modules
             var lastRange = _ctx.Data.LastScanRange ?? "";
             var def = lastRange.Length > 0 ? lastRange : local.subnet != null ? local.subnet.ToString() : "192.168.1.0/24";
             _range = Ui.Input(def, 230, "192.168.1.0/24 o 10.0.0.1-50");
-            var localBtn = Ui.Btn("Reti locali ▾");
-            var menu = new ContextMenu();
-            foreach (var s in subs) { var mi = new MenuItem { Header = $"{s.subnet}  ({s.nic})" }; var sn = s.subnet.ToString(); mi.Click += (o, e) => _range.Text = sn; menu.Items.Add(mi); }
-            if (subs.Count == 0) menu.Items.Add(new MenuItem { Header = "Nessuna rete IPv4 attiva", IsEnabled = false });
-            localBtn.ContextMenu = menu; localBtn.Click += (o, e) => menu.Open(localBtn);
-            _flash = new Avalonia.Controls.Primitives.ToggleButton { Content = "✦ Lampo", Margin = new Thickness(0, 0, 4, 6), MinWidth = 86 };
+            // 16.17: stesso selettore reti della TVCC (elenco aggiornato in tempo reale, rete connessa in lime con «connessa»)
+            Networks = new CctvNetworkPicker(_range);
+            if (lastRange.Length > 0 && Networks.Nets.All(n => !string.Equals(n.Cidr, lastRange, StringComparison.OrdinalIgnoreCase))) { _range.Text = lastRange; if (lastRange.Contains('/')) Networks.MarkSeen(lastRange); } // ultimo intervallo di rete non più presente: sostituito al primo aggiornamento
+            else Networks.ProposeInitial(lastRange);
+            Live = new NetLiveRefresh(() => Networks.RefreshLive());
+            _flash = new Avalonia.Controls.Primitives.ToggleButton { Content = "✦ Lampo", Margin = new Thickness(0, 0, 4, 6), MinWidth = 86 }; ToolTip.SetTip(_flash, "Scansione lampo: solo scoperta rapida ARP/ping senza controllo approfondito delle porte.");
             ToolTip.SetTip(_flash, "Solo rilevamento, in pochi secondi: ping, tabella ARP del sistema (anche chi blocca il ping), controllo TCP fuori subnet, produttore dal MAC e nome DNS. Niente porte né NetBIOS.");
             _flash.Click += (o, e) => SelectProfile(ScanProfile.Lampo());
-            _quick = new Avalonia.Controls.Primitives.ToggleButton { Content = "⚡ Rapida", Margin = new Thickness(0, 0, 4, 6), MinWidth = 96 };
-            _deep = new Avalonia.Controls.Primitives.ToggleButton { Content = "🔍 Approfondita", Margin = new Thickness(0, 0, 8, 6), MinWidth = 126 };
+            _quick = new Avalonia.Controls.Primitives.ToggleButton { Content = "⚡ Rapida", Margin = new Thickness(0, 0, 4, 6), MinWidth = 96 }; ToolTip.SetTip(_quick, "Scansione rapida: scopre tutti i dispositivi e controlla le porte principali (SSH, web, RDP, RTSP…).");
+            _deep = new Avalonia.Controls.Primitives.ToggleButton { Content = "🔍 Approfondita", Margin = new Thickness(0, 0, 8, 6), MinWidth = 126 }; ToolTip.SetTip(_deep, "Scansione approfondita: controlla molte più porte, servizi e banner (più lenta ma completa).");
             ToolTip.SetTip(_quick, "Ping/ARP, nome DNS e NetBIOS, produttore (OUI), porte principali (" + ScanProfile.QuickPorts + "), timeout brevi, alto parallelismo.");
             ToolTip.SetTip(_deep, "In più: ~1000 porte comuni, banner, titolo HTTP e certificato TLS, SNMP (se c'è una community), mDNS, SSDP/UPnP, NetBIOS, tipo e sistema migliorati, ritentativi.");
             _quick.Click += (o, e) => SelectProfile(ScanProfile.Quick());
             _deep.Click += (o, e) => SelectProfile(ScanProfile.DeepScan());
-            _presetBtn = Ui.Btn("Preset ▾"); _presetBtn.Click += (o, e) => { var m = BuildPresetMenu(); _presetBtn.ContextMenu = m; m.Open(_presetBtn); };
-            _optBtn = Ui.Btn("Opzioni…", () => _ = EditOptions());
+            _presetBtn = Ui.Btn("Preset ▾"); ToolTip.SetTip(_presetBtn, "Sceglie o salva profili di scansione personalizzati."); _presetBtn.Click += (o, e) => { var m = BuildPresetMenu(); _presetBtn.ContextMenu = m; m.Open(_presetBtn); };
+            _optBtn = Ui.Btn("Opzioni…", () => _ = EditOptions()); ToolTip.SetTip(_optBtn, "Modifica porte, timeout, SNMP e parametri avanzati del profilo di scansione.");
             _pace = new NumericUpDown { Minimum = 10, Maximum = 20000, Increment = 50, Value = _cur.RatePerSecond, Width = 130, FormatString = "0", Margin = new Thickness(0, 0, 4, 6), VerticalAlignment = VerticalAlignment.Center };
             ToolTip.SetTip(_pace, "Ritmo massimo: nuovi pacchetti/connessioni al secondo su tutta la scansione. Abbassarlo su reti di clienti delicate (VPN, radio, firewall con IPS).");
             _pace.ValueChanged += (o, e) => { var v = (int)(_pace.Value ?? _cur.RatePerSecond); if (v != _cur.RatePerSecond) { _cur.RatePerSecond = v; _curModified = true; UpdateProfileInfo(); } };
             PaceMode = Ui.Combo(130, ScanPace.Names, ScanPace.Normale); PaceMode.Name = "scan-ritmo-preset";
             ToolTip.SetTip(PaceMode, "Prudente: ritmo massimo 100/s, poche porte in parallelo e timeout lunghi (reti delicate, router con anti-raffica). Normale: valori del profilo. Aggressivo: ritmo e parallelismo doppi. In ogni caso il gateway viene sondato più piano e, in Approfondita, le porte senza risposta vengono ritentate a fine host con timeout lungo.");
             _profileInfo = Ui.Label("", true); _estimate = Ui.Label("", true); _estimate.Margin = new Thickness(0, 0, 0, 6); _estimate.FontWeight = FontWeight.SemiBold; _profileInfo.FontSize = Ui.Fs(12); _estimate.FontSize = Ui.Fs(12); _profileInfo.TextWrapping = TextWrapping.NoWrap; _profileInfo.TextTrimming = TextTrimming.CharacterEllipsis;
-            _start = Ui.Btn("▶ Scansiona", () => _ = StartScan(), true);
-            _stop = Ui.Btn("■ Ferma", () => _cts?.Cancel()); _stop.IsEnabled = false;
+            _start = Ui.Btn("▶ Scansiona", () => _ = StartScan(), true); ToolTip.SetTip(_start, "Avvia la scansione della rete o dell'intervallo indicato.");
+            _stop = Ui.Btn("■ Ferma", () => _cts?.Cancel()); _stop.IsEnabled = false; ToolTip.SetTip(_stop, "Interrompe la scansione in corso mantenendo i dispositivi già trovati.");
             _op = new OperationBar(_ctx, "scansione", "scansione") { CustomExport = Export }; _op.Cancel = () => { try { _cts?.Cancel(); } catch (ObjectDisposedException) { } }; _op.ShowStopButton = false;
             _summary = Ui.Label("", true);
             _range.TextChanged += (o, e) => UpdateEstimate();
@@ -178,15 +180,29 @@ namespace ISinapsiNetworking.Modules
             _grid.ContextRequested += (o, e) => { BuildMenu(); if (_grid.ContextMenu != null) { _grid.ContextMenu.Open(_grid); e.Handled = true; } };
             _grid.SelectionChanged += (o, e) => ShowDetail();
             _grid.DoubleTapped += (o, e) => { if (_grid.SelectedItem is DeviceRow r) ShowDetail(); };
-            _detail = Ui.Output(); _detail.Height = 120;
+            _detail = Ui.Output(); _detail.Height = 110; _detail.Name = "scansione-dettaglio"; _detail.IsVisible = false; // 16.16: solo con un dispositivo selezionato (più spazio all'elenco)
+            _grid.Name = "scansione-elenco"; _grid.MinHeight = 200;
 
-            var bar1 = Ui.Row(Ui.Label("Intervallo"), _range, localBtn, Ui.Label("  Scansione"), _flash, _quick, _deep, _presetBtn, _optBtn, Ui.Label("  Ritmo"), PaceMode, _pace, Ui.Label("pacchetti/s", true));
+            var bar1 = Ui.Row(Ui.Label("Intervallo"), _range, Ui.Label("  Scansione"), _flash, _quick, _deep, _presetBtn, _optBtn, Ui.Label("  Ritmo"), PaceMode, _pace, Ui.Label("pacchetti/s", true));
             var bar2 = Ui.Row(_start, _stop, _summary);
             var bar2b = new DockPanel { LastChildFill = true }; DockPanel.SetDock(_estimate, Dock.Left); bar2b.Children.Add(_estimate); bar2b.Children.Add(_profileInfo);
             BuildWatch();
-            var xmlBtn = Ui.Btn("Esporta XML (nmap)", () => _ = ExportNmapXml()); xmlBtn.Name = "scansione-xml";
-            var bar3 = Ui.Row(_filter, _onlyNew, Ui.Btn("Cancella storico nuovi", () => _ = ClearHistory()), Listen, xmlBtn);
-            var top = new StackPanel { Children = { Ui.Title("Dispositivi in rete"), bar1, bar2b, bar2, _op, bar3, WatchLog } };
+            var xmlBtn = Ui.Btn("Esporta XML (nmap)", () => _ = ExportNmapXml()); xmlBtn.Name = "scansione-xml"; ToolTip.SetTip(xmlBtn, "Esporta i risultati della scansione in formato XML compatibile con nmap.");
+            var clearHistBtn = Ui.Btn("Cancella storico nuovi", () => _ = ClearHistory()); ToolTip.SetTip(clearHistBtn, "Azzera l'elenco dei dispositivi già conosciuti così la prossima scansione riparte da zero.");
+            var bar3 = Ui.Row(_filter, _onlyNew, clearHistBtn, Listen, xmlBtn);
+            IsolationHint = new Border
+            {
+                Name = "scansione-avviso-isolamento", IsVisible = false,
+                BorderBrush = Ui.Warn, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(10, 6), Margin = new Thickness(0, 2, 0, 6),
+                Child = new TextBlock
+                {
+                    Foreground = Ui.Warn, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Justify,
+                    Text = "Trovati solo il router e questo PC: verifica se sull'SSID Wi-Fi è attivo il Client / AP Isolation (tipico delle reti ospiti o IoT).",
+                },
+            };
+            var top = new StackPanel { Children = { Ui.Title("Dispositivi in rete"), Networks.View, bar1, bar2b, bar2, _op, bar3, WatchLog, IsolationHint } };
+            top.AttachedToVisualTree += (_, _) => Networks.RefreshLive(); // 16.17: all'apertura della sezione
             if (subs.Count == 0)
                 top.Children.Insert(1, new Border
                 {
@@ -223,6 +239,7 @@ namespace ISinapsiNetworking.Modules
             var p = ScanProfile.DeepScan().Clone(); p.Name = "Cliente Rossi - prudente"; p.RatePerSecond = 150; p.Builtin = false;
             if (!_ctx.Data.ScanPresets.Any(x => x.Name == p.Name)) { _ctx.Data.ScanPresets.Add(p.Clone()); _ctx.Data.ScanPresets[^1].Name = p.Name; var q = ScanProfile.Quick().Clone(); q.Name = "Solo ping (VPN lenta)"; q.Ports = ""; q.RatePerSecond = 40; _ctx.Data.ScanPresets.Add(q); }
             SelectProfile(p); _snmpCommunity = "x"; UpdateProfileInfo(); _deep.IsChecked = true;
+            if (IsolationHint != null) IsolationHint.IsVisible = false;
             _start.IsEnabled = false; _stop.IsEnabled = true; _flash.IsEnabled = _quick.IsEnabled = _deep.IsEnabled = _presetBtn.IsEnabled = _optBtn.IsEnabled = true;
             _op.Start("Indirizzi"); _op.Report(131 * 100.0 / 254, "131/254 indirizzi · 11 trovati");
             _summary.Text = "131/254 indirizzi · 11 trovati · trascorso 1 min 02 s · restante ≈ 58 s"; _summary.Foreground = Ui.TextDim;
@@ -258,7 +275,8 @@ namespace ISinapsiNetworking.Modules
 
         private void ShowDetail()
         {
-            if (_grid.SelectedItem is not DeviceRow r) { _detail.Text = ""; return; }
+            if (_grid.SelectedItem is not DeviceRow r) { _detail.Text = ""; _detail.IsVisible = false; return; }
+            _detail.IsVisible = true;
             var h = r.H;
             var sb = new StringBuilder();
             sb.AppendLine($"{h.IpText}   {h.DisplayName}   {h.State}   {(h.Mac.Length > 0 ? h.Mac + " " + h.Vendor : "MAC non disponibile (host fuori dalla subnet locale)")}");
@@ -445,13 +463,39 @@ namespace ISinapsiNetworking.Modules
         // ------------------------------------------------------------------ scansione
 
         /// <summary>Alla chiusura del programma: ferma la scansione in corso (le sonde in volo terminano da sole).</summary>
-        public Task OnClosingAsync() { _watchTimer?.Stop(); try { _cts?.Cancel(); } catch (ObjectDisposedException) { } return Task.CompletedTask; }
+        /// <summary>16.18 · Avviso Client/AP Isolation quando una scansione Wi-Fi trova al più 2 host composti solo da questo PC e/o dal gateway.</summary>
+        internal static bool ShouldShowWifiIsolationHint(IReadOnlyList<HostResult> hosts, IReadOnlyList<LocalNet> nets, int selectedIdx, string scannedRange)
+        {
+            if (hosts == null || hosts.Count == 0 || hosts.Count > 2 || nets == null || nets.Count == 0) return false;
+            var r = (scannedRange ?? "").Trim();
+            LocalNet? net = (selectedIdx >= 0 && selectedIdx < nets.Count) ? nets[selectedIdx] : null;
+            if (net == null || (r.Length > 0 && !string.Equals(net.Cidr, r, StringComparison.OrdinalIgnoreCase)))
+                net = nets.FirstOrDefault(n => string.Equals(n.Cidr, r, StringComparison.OrdinalIgnoreCase)) ?? net;
+            if (net == null || net.Kind != NetKind.WiFi) return false;
+            foreach (var h in hosts)
+            {
+                var ip = h.IpText;
+                bool isSelf = net.Ip.Length > 0 && string.Equals(ip, net.Ip, StringComparison.Ordinal);
+                bool isGw = net.Gateway.Length > 0 && string.Equals(ip, net.Gateway, StringComparison.Ordinal);
+                if (!isSelf && !isGw) return false;
+            }
+            return true;
+        }
+        internal void UpdateIsolationHint(bool cancelled = false)
+        {
+            if (IsolationHint == null || Networks == null) return;
+            IsolationHint.IsVisible = !cancelled && ShouldShowWifiIsolationHint(_all, Networks.Nets, Networks.Selected, _range?.Text ?? "");
+        }
+        internal CctvNetworkPicker Networks = null!;
+        internal NetLiveRefresh? Live;
+        public Task OnClosingAsync() { Live?.Dispose(); Live = null; _watchTimer?.Stop(); try { _cts?.Cancel(); } catch (ObjectDisposedException) { } return Task.CompletedTask; }
 
         public async Task StartScan()
         {
             List<uint> targets; List<int> ports;
             try
             {
+                Networks?.RefreshLive(); // 16.17: rete vecchia dopo un cambio Wi-Fi/Ethernet sostituita prima della scansione
                 targets = IpRange.Expand(_range.Text ?? "");
                 var errs = _cur.Validate(); if (errs.Count > 0) throw new InvalidOperationException(string.Join(" ", errs));
                 ports = CurrentPorts();
@@ -511,10 +555,18 @@ namespace ISinapsiNetworking.Modules
                 var el = DateTime.Now - _scanStart;
                 if (p == null) { _summary.Text = $"Avvio · trascorso {ScanEstimate.Format(el)}"; return; }
                 if (p.Phase == "mDNS/SSDP") { _op.Phase("ascolto mDNS/SSDP"); _summary.Text = $"ascolto mDNS/SSDP · {p.Found} trovati · trascorso {ScanEstimate.Format(el)}"; return; }
-                var pct = p.Total > 0 ? p.Done * 100.0 / p.Total : 0;
+                if (p.Phase == "scoperta")
+                {
+                    // 16.16: ricerca completa (ARP 1/2 e 2/2, porte e servizi) = ultimo 30 % della barra
+                    shownPct = Math.Max(shownPct, Math.Min(99.5, 70 + 0.295 * Math.Max(0, p.Percent)));
+                    _op.Report(shownPct, p.Detail); _op.Count(p.Found, "dispositivi trovati");
+                    _summary.Text = $"{p.Detail} · {p.Found} trovati · trascorso {ScanEstimate.Format(el)}";
+                    return;
+                }
+                var pct = p.Total > 0 ? 70.0 * p.Done / p.Total : 0;
                 shownPct = Math.Max(shownPct, Math.Min(99.5, pct)); // reale e mai all'indietro (il totale cresce con gli host trovati)
                 var what = p.Discovered < p.Targets ? $"rilevamento {p.Discovered}/{p.Targets} indirizzi" : $"dettagli {p.Enriched}/{p.ToEnrich} host";
-                _op.Report(shownPct, $"{what} · {p.Found} trovati");
+                _op.Report(shownPct, what); _op.Count(p.Found, "dispositivi trovati");
                 var rem = ScanEstimate.Remaining(el, p.Done, p.Total);
                 _summary.Text = $"{what} · {p.Found} trovati · trascorso {ScanEstimate.Format(el)} · restante ≈ {ScanEstimate.Format(rem)}";
                 _ctx.Status($"Scansione {profile.Name}: {p.Discovered}/{p.Targets} indirizzi, {p.Found} trovati");
@@ -544,9 +596,10 @@ namespace ISinapsiNetworking.Modules
                 Range = _ctx.Data.LastScanRange, ProfileName = profile.Name, ProfileDescription = profile.Describe(ports.Count) + (profile.Deep && profile.Snmp && scanner.SnmpCommunity.Length == 0 ? " (SNMP non interrogato: nessuna community)" : ""),
                 Started = _scanStart, Duration = dur, Interrupted = cancelled, Scanned = targets.Count,
             };
+            _op.Count(_all.Count, "dispositivi trovati");
             _op.Finish($"{_all.Count} dispositivi" + (cancelled ? " (interrotta)" : ""), true, cancelled);
             if (scanner.RetryFound > 0) FileLog.Write($"Ritentativo finale: {scanner.RetryFound} porte trovate solo con timeout lungo");
-            var msg = $"{_all.Count} dispositivi in {ScanEstimate.Format(dur)} (stima era ≈ {ScanEstimate.Format(estimate)}, {scanner.Probes} sonde)" + (cancelled ? " (interrotta)" : "") + (news > 0 ? $" · {news} NUOVI rispetto allo storico" : firstEver && _all.Count > 0 ? " · primo inventario salvato" : "");
+            var msg = $"{_all.Count} dispositivi in {ScanEstimate.Format(dur)} (stima era ≈ {ScanEstimate.Format(estimate)}, {scanner.Probes} sonde)" + (cancelled ? " (interrotta)" : "") + (news > 0 ? $" · {news} NUOVI rispetto allo storico" : firstEver && _all.Count > 0 ? " · primo inventario salvato" : "") + (scanner.DiscoveryWarning.Length > 0 ? "\n" + scanner.DiscoveryWarning : "");
             try
             {
                 var pn = ISinapsiNetworking.Net.NicSelect.Pick(ISinapsiNetworking.Net.NicSelect.Read());
@@ -557,6 +610,7 @@ namespace ISinapsiNetworking.Modules
                 }
             }
             catch { }
+            UpdateIsolationHint(cancelled);
             _summary.Text = msg; _summary.Foreground = news > 0 ? Ui.Warn : Ui.TextDim;
             _ctx.Status(msg);
             FileLog.Write("Scansione terminata: " + msg);

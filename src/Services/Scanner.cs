@@ -22,6 +22,9 @@ namespace ISinapsiNetworking
         public int Done, Total, Found;
         /// <summary>Fase 1: indirizzi controllati su indirizzi totali. Fase 2: host arricchiti su host da arricchire.</summary>
         public int Discovered, Targets, Enriched, ToEnrich;
+        /// <summary>16.16 · Fase «scoperta» (motore comune ARP/porte/UDP): percentuale reale della fase e testo leggibile.</summary>
+        public double Percent = -1;
+        public string Detail = "";
     }
 
     /// <summary>
@@ -184,6 +187,35 @@ namespace ISinapsiNetworking
                     if (r.Alive) Found(r); else Dead(r);
                 }
             }
+            // 16.15 · scoperta completa con il motore comune: ARP attivo (SendARP) su ogni indirizzo locale con seconda passata,
+            // porte comuni (anche 554, 8000, 9010...), sonda UDP e ascolto passivo. Aggiunge gli apparati sfuggiti alle fasi precedenti.
+            if (!ct.IsCancellationRequested)
+            {
+                try
+                {
+                    var hd = new Net.HostDiscovery { OuiOf = m => _oui.Lookup(m), Ping = false };
+                    hd.ArpAvailable = ArpResolver.IsAvailable; hd.ArpResolve = ArpResolver.Resolve; hd.ArpTable = ArpResolver.ReadTable;
+                    // 16.16: avanzamento anche in questa fase (prima la barra restava ferma e sembrava bloccata)
+                    hd.OnProgress = p => onProgress.Report(new ScanProgress { Phase = "scoperta", Percent = p.Percent, Detail = p.Phase, Found = Math.Max(Volatile.Read(ref found), p.Found), Discovered = targets.Count, Targets = targets.Count, Enriched = Volatile.Read(ref done2), ToEnrich = Volatile.Read(ref queued2) });
+                    var (extra, _, warn) = await hd.RunAsync(targets, locals, null, ct).ConfigureAwait(false);
+                    DiscoveryWarning = warn;
+                    foreach (var x in extra)
+                    {
+                        if (results.TryGetValue(x.Ip, out var known)) { foreach (var m in x.Methods) if (!known.FoundBy.Contains(m)) known.FoundBy.Add(m); if (known.Mac.Length == 0 && x.Mac.Length > 0) known.Mac = x.Mac; if (known.Name.Length == 0 && x.Name.Length > 0) known.MdnsName = x.Name; continue; }
+                        var r = new HostResult { Ip = x.Ip, Mac = x.Mac, TcpAlive = !x.Methods.Contains("ARP"), Multicast = x.Methods.All(m => m is "mDNS" or "SSDP" or "LLMNR" or "WS-Discovery" or "NetBIOS") };
+                        r.FoundBy.AddRange(x.Methods);
+                        if (x.Name.Length > 0) r.MdnsName = x.Name;
+                        Found(r);
+                    }
+                    foreach (var r in results.Values)
+                    {
+                        if (r.Mac.Length > 0 && !r.FoundBy.Contains("ARP") && locals.Any(sn => (r.Ip & sn.Mask) == sn.Network)) r.FoundBy.Insert(0, "ARP");
+                        if (r.PingOk && !r.FoundBy.Contains("ping")) r.FoundBy.Add("ping");
+                    }
+                }
+                catch (OperationCanceledException) { }
+                catch (Exception ex) { FileLog.Write("scoperta completa: " + ex.Message); }
+            }
             Progress(true);
             try { await Task.WhenAll(enrichTasks.ToArray()).ConfigureAwait(false); } catch (OperationCanceledException) { }
             Progress(true);
@@ -229,6 +261,8 @@ namespace ISinapsiNetworking
         }
 
         /// <summary>Risolutore ARP della piattaforma (sostituibile nei banchi di prova).</summary>
+        /// <summary>16.15: avviso quando la rete scelta non è locale (ARP non attraversa i router).</summary>
+        public string DiscoveryWarning { get; private set; } = "";
         public Platform.IArpResolver ArpResolver { get; set; } = Platform.PlatformServices.Current.Arp;
 
         /// <summary>
@@ -282,9 +316,9 @@ namespace ISinapsiNetworking
             try
             {
                 var t = Dns.GetHostEntryAsync(Ipv4Subnet.ToIPAddress(ip));
+                Net.ProbeUtil.Observe(t); // 16.16: osservato SEMPRE, anche se fallisce dopo il timeout o subito (prima: fallito e mai letto)
                 if (await Task.WhenAny(t, Task.Delay(timeoutMs)).ConfigureAwait(false) == t && t.Status == TaskStatus.RanToCompletion)
                     return t.Result.HostName == null || t.Result.HostName == Ipv4Subnet.ToIp(ip) ? "" : t.Result.HostName;
-                _ = t.ContinueWith(x => _ = x.Exception, TaskContinuationOptions.OnlyOnFaulted); // nessuna eccezione non osservata
             }
             catch { }
             return "";

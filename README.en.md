@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/img/banner.png" alt="iSINAPSi | networKING 16.11 · The ULTIMATE Swiss army knife for network technicians, system administrators and ICT professionals" width="100%"></p>
+<p align="center"><img src="docs/img/banner.png" alt="iSINAPSi | networKING 16.18 · The ULTIMATE Swiss army knife for network technicians, system administrators and ICT professionals" width="100%"></p>
 
-<p align="center"><img src="docs/img/badges.png" alt="Windows x64 · Portable · .NET 10 · Avalonia · 16.11"></p>
+<p align="center"><img src="docs/img/badges.png" alt="Windows x64 · Portable · .NET 10 · Avalonia · 16.18"></p>
 
 <p align="center"><a href="README.md">🇮🇹 Italiano</a> · <b>🇬🇧 English</b></p>
 
-# iSINAPSi | networKING 16.11
+# iSINAPSi | networKING 16.18
 
 ## The ULTIMATE Swiss army knife for network technicians, system administrators and ICT professionals
 
@@ -16,7 +16,7 @@
 
 <div align="justify">
 
-> **Origin.** It comes from years of hand-written scripts, going back to the beginnings of **EXTREME Computer** in 2000, Manuele Cesarini's first computer shop.
+> **Origin.** iSINAPSi | networKING is among **the first software created in the small town of Sigillo (Perugia, Italy)**, coming from years of hand-written scripts going back to the beginnings of **EXTREME Computer** in 2000, Manuele Cesarini's first computer shop.
 
 </div>
 
@@ -24,7 +24,7 @@
 
 <div align="justify">
 
-> **Field-tested.** Manuele Cesarini tested version 16.11 in the field: it works.
+> **Field-tested.** Manuele Cesarini tested version 16.18 in the field: it works.
 
 </div>
 
@@ -46,6 +46,7 @@ How many hours are lost working out whether the problem is in the local network,
 | How fast is the line, really? | ⚡ Speed test |
 | Which Wi-Fi channel is free? | 📶 Wi-Fi chart |
 | Are two devices using the same IP? | ⚠️ IP conflicts and VLANs |
+| Which IP cameras are on the network and which streams work? | 📹 CCTV (ONVIF & RTSP) |
 
 ---
 
@@ -79,7 +80,7 @@ Draws the network devices and their links, with icons for routers, switches, fir
 
 <div align="justify">
 
-Measures in the background, segment by segment, how well the network supports calls and video calls. Version 16.11 sums up the test with:
+Measures in the background, segment by segment, how well the network supports calls and video calls. Version 16.18 sums up the test with:
 
 - **three indices from 0 to 100**: local network, ISP and Internet;
 - a **verdict** that says where the problem is;
@@ -254,7 +255,7 @@ Full texts: [LICENSE](LICENSE) (GPL-3.0) · [TRADEMARKS.md](TRADEMARKS.md) (trad
 
 <div align="justify">
 
-**Portable version for Windows x64 (GPL-3.0):** [download the v0.1.0-alpha16.11-gpl release zip](https://github.com/maloxplay/iSINAPSi-networKING-open/releases/download/v0.1.0-alpha16.11-gpl/iSINAPSi-networKING-0.1.0-alpha16.11-gpl-win-x64-portable.zip) · [release page and SHA-256](https://github.com/maloxplay/iSINAPSi-networKING-open/releases/tag/v0.1.0-alpha16.11-gpl) · [source code](https://github.com/maloxplay/iSINAPSi-networKING-open). To build the portable version yourself: [CONTRIBUTING.md](CONTRIBUTING.md).
+**Portable version for Windows x64 (GPL-3.0):** [download the v0.1.0-alpha16.18-gpl release zip](https://github.com/maloxplay/iSINAPSi-networKING-open/releases/download/v0.1.0-alpha16.18-gpl/iSINAPSi-networKING-0.1.0-alpha16.18-gpl-win-x64-portable.zip) · [release page and SHA-256](https://github.com/maloxplay/iSINAPSi-networKING-open/releases/tag/v0.1.0-alpha16.18-gpl) · [source code](https://github.com/maloxplay/iSINAPSi-networKING-open). To build the portable version yourself: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 </div>
 

@@ -25,7 +25,7 @@ namespace ISinapsiNetworking.UI
         private readonly NkContext _ctx;
         private readonly string _prefix;
         private readonly ProgressBar _bar;
-        private readonly TextBlock _pct, _time, _phase;
+        private readonly TextBlock _pct, _time, _phase, _count;
         private readonly DispatcherTimer _tick;
         private DateTime _t0;
         private TimeSpan _frozen;
@@ -50,6 +50,10 @@ namespace ISinapsiNetworking.UI
         /// <summary>false quando il modulo ha già un proprio pulsante «Ferma» accanto ad «Avvia» (Esc funziona comunque).</summary>
         public bool ShowStopButton { get; set; } = true;
         public Button StopButton { get; }
+        /// <summary>16.17: riga delle esportazioni (CSV/HTML/PDF, «Apri file/cartella»), spostabile altrove (TVCC: resta al passo 4 mentre l'avanzamento va al passo 1).</summary>
+        public Control ExportsRow { get; private set; } = null!;
+        /// <summary>16.17: stacca la riga delle esportazioni dalla barra e la restituisce.</summary>
+        public Control DetachExports() { Children.Remove(ExportsRow); return ExportsRow; }
         public bool CancelRequested { get; private set; }
         private static readonly System.Collections.Generic.List<WeakReference<OperationBar>> _all = new();
         /// <summary>Barre esistenti ancora vive (per Esc e per i test).</summary>
@@ -91,9 +95,10 @@ namespace ISinapsiNetworking.UI
             _time = new TextBlock { Text = "00:00", MinWidth = 52, FontFamily = Ui.Mono, Foreground = Ui.Text, VerticalAlignment = VerticalAlignment.Center, Name = prefix + "-tempo" };
             ToolTip.SetTip(_time, "Tempo trascorso (mm:ss); si ferma alla fine dell'operazione.");
             _phase = new TextBlock { Text = "", Foreground = Ui.TextDim, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 0, 0, 0), Name = prefix + "-fase" };
-            CsvButton = Ui.Btn("Esporta CSV", () => _ = Export("csv")); CsvButton.Name = prefix + "-csv";
-            HtmlButton = Ui.Btn("Esporta HTML", () => _ = Export("html")); HtmlButton.Name = prefix + "-html";
-            PdfButton = Ui.Btn("Esporta PDF", () => _ = Export("pdf")); PdfButton.Name = prefix + "-pdf";
+            _count = new TextBlock { Text = "", Foreground = Ui.Lime, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), Name = prefix + "-trovati", IsVisible = false };
+            CsvButton = Ui.Btn("Esporta CSV", () => _ = Export("csv")); CsvButton.Name = prefix + "-csv"; ToolTip.SetTip(CsvButton, "Salva i risultati in formato CSV (tabella apribile con Excel o LibreOffice).");
+            HtmlButton = Ui.Btn("Esporta HTML", () => _ = Export("html")); HtmlButton.Name = prefix + "-html"; ToolTip.SetTip(HtmlButton, "Salva il rapporto completo in formato HTML apribile nel browser.");
+            PdfButton = Ui.Btn("Esporta PDF", () => _ = Export("pdf")); PdfButton.Name = prefix + "-pdf"; ToolTip.SetTip(PdfButton, "Genera e salva il rapporto pronto da stampare o consegnare in PDF.");
             // alpha5: dopo un'esportazione riuscita compaiono «Apri file» e «Apri cartella»; aprono SOLO su clic
             ApriFileButton = Ui.Btn("Apri file", OnOpenFileClick); ApriFileButton.Name = prefix + "-apri-file"; ApriFileButton.IsVisible = false;
             ApriCartellaButton = Ui.Btn("Apri cartella", OnOpenFolderClick); ApriCartellaButton.Name = prefix + "-apri-cartella"; ApriCartellaButton.IsVisible = false;
@@ -106,11 +111,11 @@ namespace ISinapsiNetworking.UI
             if (progress)
             {
                 var row = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
-                row.Children.Add(_bar); row.Children.Add(_pct); row.Children.Add(new TextBlock { Text = "⏱", Foreground = Ui.TextDim, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 0) }); row.Children.Add(_time); row.Children.Add(StopButton); row.Children.Add(_phase);
+                row.Children.Add(_bar); row.Children.Add(_pct); row.Children.Add(new TextBlock { Text = "⏱", Foreground = Ui.TextDim, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 4, 0) }); row.Children.Add(_time); row.Children.Add(StopButton); row.Children.Add(_count); row.Children.Add(_phase);
                 Children.Add(row);
             }
-            Children.Add(exports);
-            _tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+            ExportsRow = exports; Children.Add(exports);
+            _tick = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
             _tick.Tick += (o, e) => UpdateTime();
         }
 
@@ -125,7 +130,7 @@ namespace ISinapsiNetworking.UI
             _pct.Text = indeterminate ? "in corso" : "0%";
             ToolTip.SetTip(_bar, indeterminate ? "Durata non prevedibile: avanzamento indeterminato (si ferma con il pulsante Ferma)." : "Avanzamento reale");
             _phase.Text = phase; _phase.Foreground = Ui.TextDim;
-            _time.Text = "00:00"; _tick.Start();
+            _time.Text = "00:00"; _tick.Start(); _count.Text = ""; _count.IsVisible = false;
             CancelRequested = false; StopButton.IsEnabled = true; StopButton.IsVisible = Cancel != null && ShowStopButton && HasProgress;
         }
 
@@ -141,6 +146,14 @@ namespace ISinapsiNetworking.UI
             if (phase != null) _phase.Text = phase;
             UpdateTime();
         }
+
+        /// <summary>16.16 · Contatore in tempo reale (es. «12 dispositivi trovati»), accanto alla fase. Chiamabile da qualsiasi thread.</summary>
+        public void Count(int n, string label)
+        {
+            if (!Dispatcher.UIThread.CheckAccess()) { Dispatcher.UIThread.Post(() => Count(n, label)); return; }
+            _count.Text = n + " " + label; _count.IsVisible = true;
+        }
+        public string CountText => _count.IsVisible ? _count.Text ?? "" : "";
 
         public void Phase(string phase) { if (!Dispatcher.UIThread.CheckAccess()) { Dispatcher.UIThread.Post(() => Phase(phase)); return; } _phase.Text = phase; UpdateTime(); }
 

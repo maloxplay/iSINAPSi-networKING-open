@@ -74,7 +74,7 @@ namespace ISinapsiNetworking.UI
             Nics = all;
             var auto = NicSelect.Pick(all, "", out var why);
             var items = new List<Item> { new Item { Text = auto != null ? $"Automatica (consigliata) — {auto.Name} · {auto.Kind} · {auto.IpText} · gw {auto.GatewayText}" : "Automatica — nessuna scheda valida in questo momento" } };
-            items.AddRange(all.OrderByDescending(c => c == auto).ThenBy(c => c.Virtual).ThenByDescending(c => c.Up).Select(c => new Item { Nic = c, Text = NicSelect.Describe(c, c == auto) }));
+            items.AddRange(NicSelect.Order(all).OrderByDescending(c => c == auto).Select(c => new Item { Nic = c, Text = NicSelect.Describe(c, c == auto) }));
             _filling = true;
             Combo.ItemsSource = items;
             var idx = keep.Length > 0 ? items.FindIndex(i => i.Nic != null && i.Nic.Name == keep) : 0;

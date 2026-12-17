@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/img/banner.png" alt="iSINAPSi | networKING 16.11 · Il coltellino svizzero DEFINITIVO per tecnici di rete, sistemisti e professionisti ICT" width="100%"></p>
+<p align="center"><img src="docs/img/banner.png" alt="iSINAPSi | networKING 16.18 · Il coltellino svizzero DEFINITIVO per tecnici di rete, sistemisti e professionisti ICT" width="100%"></p>
 
-<p align="center"><a href="README.en.md"><img src="docs/img/badges.png" alt="Windows x64 · Portable · .NET 10 · Avalonia · 16.11"></a></p>
+<p align="center"><a href="README.en.md"><img src="docs/img/badges.png" alt="Windows x64 · Portable · .NET 10 · Avalonia · 16.18"></a></p>
 
 <p align="center"><b>🇮🇹 Italiano</b> · <a href="README.en.md">🇬🇧 English</a></p>
 
-# iSINAPSi | networKING 16.11
+# iSINAPSi | networKING 16.18
 
 ## Il coltellino svizzero DEFINITIVO per tecnici di rete, sistemisti e professionisti ICT
 
@@ -16,7 +16,7 @@
 
 <div align="justify">
 
-> **Origine.** Proviene da anni di script fatti a mano, fin dalle origini di **EXTREME Computer** nel 2000, il primo negozio di Informatica di Manuele Cesarini.
+> **Origine.** iSINAPSi | networKING fa parte dei **primi software creati nel piccolo Comune di Sigillo (PG)** e proviene da anni di script fatti a mano, fin dalle origini di **EXTREME Computer** nel 2000, il primo negozio di Informatica di Manuele Cesarini.
 
 </div>
 
@@ -24,7 +24,7 @@
 
 <div align="justify">
 
-> **Provato sul campo.** Manuele Cesarini ha collaudato la versione 16.11 sul campo: funziona.
+> **Provato sul campo.** Manuele Cesarini ha collaudato la versione 16.18 sul campo: funziona.
 
 </div>
 
@@ -46,6 +46,7 @@ Quante ore si perdono a capire se il problema è nella rete locale, dal gestore 
 | Quanto va davvero la linea? | ⚡ Speed test |
 | Quale canale Wi-Fi è libero? | 📶 Grafico Wi-Fi |
 | Due apparati hanno lo stesso IP? | ⚠️ Conflitti IP e VLAN |
+| Quali telecamere IP ci sono in rete e quali flussi funzionano? | 📹 TVCC (ONVIF e RTSP) |
 
 ---
 
@@ -79,7 +80,7 @@ Disegna gli apparati e i collegamenti della rete, con icone per router, switch, 
 
 <div align="justify">
 
-Misura in background, tratta per tratta, quanto la rete è adatta a chiamate e videochiamate. La 16.11 riassume il test con:
+Misura in background, tratta per tratta, quanto la rete è adatta a chiamate e videochiamate. La 16.18 riassume il test con:
 
 - **tre indici da 0 a 100**: rete locale, gestore e Internet;
 - un **verdetto** che dice dove sta il problema;
@@ -254,7 +255,7 @@ Testi completi: [LICENSE](LICENSE) (GPL-3.0) · [TRADEMARKS.md](TRADEMARKS.md) (
 
 <div align="justify">
 
-**Versione portable per Windows x64 (GPL-3.0):** [scarica lo zip della release v0.1.0-alpha16.11-gpl](https://github.com/maloxplay/iSINAPSi-networKING-open/releases/download/v0.1.0-alpha16.11-gpl/iSINAPSi-networKING-0.1.0-alpha16.11-gpl-win-x64-portable.zip) · [pagina della release e SHA-256](https://github.com/maloxplay/iSINAPSi-networKING-open/releases/tag/v0.1.0-alpha16.11-gpl) · [codice sorgente](https://github.com/maloxplay/iSINAPSi-networKING-open). Per compilare da sé la versione portable: [CONTRIBUTING.md](CONTRIBUTING.md).
+**Versione portable per Windows x64 (GPL-3.0):** [scarica lo zip della release v0.1.0-alpha16.18-gpl](https://github.com/maloxplay/iSINAPSi-networKING-open/releases/download/v0.1.0-alpha16.18-gpl/iSINAPSi-networKING-0.1.0-alpha16.18-gpl-win-x64-portable.zip) · [pagina della release e SHA-256](https://github.com/maloxplay/iSINAPSi-networKING-open/releases/tag/v0.1.0-alpha16.18-gpl) · [codice sorgente](https://github.com/maloxplay/iSINAPSi-networKING-open). Per compilare da sé la versione portable: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 </div>
 

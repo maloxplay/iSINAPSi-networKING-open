@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-only
-# iSINAPSi networKING - build su Linux (anche in GitHub Actions) per Windows x64 e macOS (Intel x64 e Apple Silicon arm64).
-# Produce in release/<versione>/: zip portable win-x64, osx-x64, osx-arm64 e SHA256SUMS-<versione>.txt.
-# Opzionali: SKIP_TESTS=1, SKIP_SSH_TESTS=1 (test SSH live: richiedono sshd locale), WIN_ONLY=1 (solo win-x64).
+# iSINAPSi networKING - build su Linux (anche in GitHub Actions) per Windows x64, Linux x64 e macOS (Intel x64 e Apple Silicon arm64).
+# Produce in release/<versione>/: zip portable win-x64, tar.gz portable linux-x64, zip macOS e SHA256SUMS-<versione>.txt.
+# Opzionali: SKIP_TESTS=1, SKIP_SSH_TESTS=1 (test SSH live: richiedono sshd locale), WIN_ONLY=1 (solo win-x64), WIN_LINUX_ONLY=1 (win-x64 + linux-x64).
 # Trimmer "partial" + single-file compresso: nessun packer (niente UPX); dalla 0.1.0-alpha10-test manifest requireAdministrator.
 # iSINAPSi · developed by Manuele Cesarini overnext
 set -euo pipefail
@@ -19,8 +19,10 @@ if [ "${SKIP_TESTS:-0}" != 1 ]; then
   if [ "${SKIP_SSH_TESTS:-0}" != 1 ]; then echo "== test SSH live (OpenSSH locale)"; "$DOTNET" run --project tests/ssh/SshTests.csproj -c Release; fi
 fi
 
-echo "== restore per le tre piattaforme (pacchetti runtime usati anche dalla raccolta delle licenze)"
-RIDS="win-x64 osx-x64 osx-arm64"; [ "${WIN_ONLY:-0}" = 1 ] && RIDS=win-x64
+echo "== restore per le piattaforme selezionate"
+RIDS="win-x64 linux-x64 osx-x64 osx-arm64"
+[ "${WIN_LINUX_ONLY:-0}" = 1 ] && RIDS="win-x64 linux-x64"
+[ "${WIN_ONLY:-0}" = 1 ] && RIDS="win-x64"
 for rid in $RIDS; do "$DOTNET" restore src/ISinapsiNetworking.csproj -r "$rid" >/dev/null; done
 
 echo "== icone, licenze complete di terze parti"
@@ -30,22 +32,33 @@ tools/genera_licenze_complete.sh
 rm -rf publish "$REL" src/bin src/obj/Release && mkdir -p "$REL"
 Z="zip -q -9 -X -r"
 
-echo "== publish win-x64"
-"$DOTNET" publish src/ISinapsiNetworking.csproj -c Release -r win-x64 -o publish/win-x64 -p:DebugType=none
-rm -f publish/win-x64/*.pdb publish/win-x64/*.dbg
-test -f publish/win-x64/iSINAPSi-networKING.exe
-T=$(mktemp -d); W="iSINAPSi-networKING-Portable-$VERSION-win-x64"; mkdir -p "$T/$W"
-cp publish/win-x64/iSINAPSi-networKING.exe LICENSE TRADEMARKS.md THIRD-PARTY-NOTICES.txt packaging/LICENZE-TERZE-PARTI-COMPLETE.txt packaging/LEGGIMI.txt "$T/$W/"
-(cd "$T" && $Z "$OLDPWD/$REL/$W.zip" "$W"); rm -rf "$T"
-
-
-for rid in ${RIDS#win-x64}; do
-  echo "== publish $rid (.app in zip, non firmato)"
-  "$DOTNET" publish src/ISinapsiNetworking.csproj -c Release -r "$rid" -o "publish/$rid" -p:DebugType=none
-  rm -f publish/$rid/*.pdb publish/$rid/*.dbg publish/$rid/*.dSYM -r
-  test -f "publish/$rid/iSINAPSi-networKING"
-  tools/pack-macos.sh "$rid" "$PWD/publish/$rid" "$PWD/$REL/iSINAPSi-networKING-Portable-$VERSION-$rid.zip" "$VERSION"
+for rid in $RIDS; do
+  if [ "$rid" = "win-x64" ]; then
+    echo "== publish win-x64"
+    "$DOTNET" publish src/ISinapsiNetworking.csproj -c Release -r win-x64 -o publish/win-x64 -p:DebugType=none
+    rm -f publish/win-x64/*.pdb publish/win-x64/*.dbg
+    test -f publish/win-x64/iSINAPSi-networKING.exe
+    T=$(mktemp -d); W="iSINAPSi-networKING-Portable-$VERSION-win-x64"; mkdir -p "$T/$W"
+    cp publish/win-x64/iSINAPSi-networKING.exe LICENSE TRADEMARKS.md THIRD-PARTY-NOTICES.txt packaging/LICENZE-TERZE-PARTI-COMPLETE.txt packaging/LEGGIMI.txt "$T/$W/"
+    (cd "$T" && $Z "$OLDPWD/$REL/$W.zip" "$W"); rm -rf "$T"
+  elif [ "$rid" = "linux-x64" ]; then
+    echo "== publish linux-x64 (portable tar.gz)"
+    "$DOTNET" publish src/ISinapsiNetworking.csproj -c Release -r linux-x64 -o publish/linux-x64 -p:DebugType=none
+    rm -f publish/linux-x64/*.pdb publish/linux-x64/*.dbg
+    test -f publish/linux-x64/iSINAPSi-networKING
+    chmod +x publish/linux-x64/iSINAPSi-networKING
+    T=$(mktemp -d); L="iSINAPSi-networKING-Portable-$VERSION-linux-x64"; mkdir -p "$T/$L"
+    cp publish/linux-x64/iSINAPSi-networKING LICENSE TRADEMARKS.md THIRD-PARTY-NOTICES.txt packaging/LICENZE-TERZE-PARTI-COMPLETE.txt packaging/LEGGIMI.txt "$T/$L/"
+    chmod +x "$T/$L/iSINAPSi-networKING"
+    (cd "$T" && tar -czf "$OLDPWD/$REL/$L.tar.gz" "$L"); rm -rf "$T"
+  else
+    echo "== publish $rid (.app in zip, non firmato)"
+    "$DOTNET" publish src/ISinapsiNetworking.csproj -c Release -r "$rid" -o "publish/$rid" -p:DebugType=none
+    rm -rf publish/$rid/*.pdb publish/$rid/*.dbg publish/$rid/*.dSYM
+    test -f "publish/$rid/iSINAPSi-networKING"
+    tools/pack-macos.sh "$rid" "$PWD/publish/$rid" "$PWD/$REL/iSINAPSi-networKING-Portable-$VERSION-$rid.zip" "$VERSION"
+  fi
 done
 
-(cd "$REL" && sha256sum iSINAPSi-networKING-*Portable-$VERSION-*.zip > "SHA256SUMS-$VERSION.txt")
+(cd "$REL" && sha256sum iSINAPSi-networKING-Portable-$VERSION-*.zip iSINAPSi-networKING-Portable-$VERSION-*.tar.gz 2>/dev/null | sort > "SHA256SUMS-$VERSION.txt")
 ls -la "$REL"; cat "$REL/SHA256SUMS-$VERSION.txt"

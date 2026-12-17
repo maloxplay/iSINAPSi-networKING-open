@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <DefaultItemExcludes>$(DefaultItemExcludes);ssh/**</DefaultItemExcludes><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><LangVersion>latest</LangVersion><ImplicitUsings>disable</ImplicitUsings></PropertyGroup>
-  <ItemGroup><Compile Include="../src/Core/*.cs" /><Compile Include="../src/Net/*.cs" /><Compile Include="../src/Report/*.cs" /><Compile Include="../src/Services/PsJson.cs" /><Compile Include="../src/Services/SshAlgorithms.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../src/Core/*.cs" /><Compile Include="../src/Net/*.cs" /><Compile Include="../src/Report/*.cs" /><Compile Include="../src/Net/Cctv/*.cs" /><Compile Include="../src/Services/PsJson.cs" /><Compile Include="../src/Services/SshAlgorithms.cs" /></ItemGroup>
   <ItemGroup><PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" /><PackageReference Include="SSH.NET" Version="2026.0.1" />
     <!-- grafici del test cavo (stessa versione che Avalonia porta nell'app) -->
     <PackageReference Include="SkiaSharp" Version="3.119.4" /><PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
@@ -10,6 +10,7 @@
   <ItemGroup>
     <EmbeddedResource Include="../src/assets/oui.tsv.gz" LogicalName="oui.tsv.gz" />
     <EmbeddedResource Include="../src/assets/logo.png" LogicalName="logo.png" />
+    <EmbeddedResource Include="../data/cctv-templates.json" LogicalName="cctv-templates.json" />
     <EmbeddedResource Include="../src/assets/fonts/DejaVuSans.ttf" LogicalName="font.DejaVuSans.ttf" />
     <EmbeddedResource Include="../src/assets/fonts/DejaVuSans-Bold.ttf" LogicalName="font.DejaVuSans-Bold.ttf" />
     <EmbeddedResource Include="../src/assets/fonts/DejaVuSansMono.ttf" LogicalName="font.DejaVuSansMono.ttf" />

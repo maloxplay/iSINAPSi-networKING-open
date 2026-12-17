@@ -37,6 +37,15 @@ namespace ISinapsiNetworking
         private static bool IsLoop(NetworkInterface n) { try { return n.NetworkInterfaceType == NetworkInterfaceType.Loopback; } catch { return true; } }
         private static int Prefix(UnicastIPAddressInformation a) { try { return a.PrefixLength; } catch { return 0; } }
 
+        /// <summary>16.16 · 0 = attiva reale con gateway, 1 = attiva reale, 2 = VPN/virtuale attiva, 3 = scollegata.</summary>
+        public static int ListRank(NetworkInterface n)
+        {
+            if (!IsUp(n)) return 3;
+            bool virt; try { virt = n.NetworkInterfaceType is NetworkInterfaceType.Tunnel or NetworkInterfaceType.Ppp || ISinapsiNetworking.Net.NicSelect.IsVirtualText(n.Name, n.Description, !System.OperatingSystem.IsLinux()); } catch { virt = false; }
+            if (virt) return 2;
+            return OwnGateway(n) != null ? 0 : 1;
+        }
+
         public static List<NicInfo> List()
         {
             var r = new List<NicInfo>();
@@ -45,7 +54,7 @@ namespace ISinapsiNetworking
                 try { if (n.NetworkInterfaceType != NetworkInterfaceType.Loopback && n.NetworkInterfaceType != NetworkInterfaceType.Tunnel && !string.IsNullOrEmpty(n.Name)) r.Add(new NicInfo { Nic = n }); }
                 catch (System.Exception ex) { Diag.Write("NetInfo.List", ex); }
             }
-            return r.OrderBy(x => IsUp(x.Nic) ? 0 : 1).ThenBy(x => x.Name).ToList();
+            return r.OrderBy(x => ListRank(x.Nic)).ThenBy(x => x.Name).ToList(); // 16.16: attive e connesse per prime
         }
 
         public static string Describe(NetworkInterface n)

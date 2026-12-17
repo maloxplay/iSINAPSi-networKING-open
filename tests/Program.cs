@@ -11,6 +11,9 @@ using NN = ISinapsiNetworking.Net.NetMap;
 using MK = ISinapsiNetworking.Net.MapKind;
 using NR = ISinapsiNetworking.Report.NetMapDraw;
 
+if (Environment.GetEnvironmentVariable("ONLY1616") == "1") { var (o16, f16) = Scan1616.Run(); Console.WriteLine($"OK {o16}, FALLITI {f16}"); return f16; }
+if (Environment.GetEnvironmentVariable("ONLY1614") == "1") { var (o14, f14) = Cctv1614.Run(); Console.WriteLine($"OK {o14}, FALLITI {f14}"); return f14; }
+if (Environment.GetEnvironmentVariable("ONLY1613") == "1") { var (o13, f13) = Cctv1613.Run(); Console.WriteLine($"OK {o13}, FALLITI {f13}"); return f13; }
 int fail = 0, ok = 0;
 if (Environment.GetEnvironmentVariable("ONLY1611") == "1") { var (o11, f11) = Calc1611.Run(); var (oq, fq) = Queue1611.Run(); var (ol, fl) = L2Fix1611.Run(); var (oi, fi) = Indices1611.Run(); Console.WriteLine($"OK {o11 + oq + ol + oi}, FALLITI {f11 + fq + fl + fi}"); return f11 + fq + fl + fi; }
 if (Environment.GetEnvironmentVariable("ONLY167") == "1") { var (o7, f7) = Alpha167.Run(); Console.WriteLine($"OK {o7}, FALLITI {f7}"); return f7; }
@@ -738,7 +741,7 @@ NoThrow(() => ScanEstimate.Before(ScanProfile.Quick(), 0, 0), "stima con 0 indir
         Eq(true, dev.Length > 0, "guardia: trovato DevicesModule.Export"); Eq("", string.Join(",", launchWords.Where(w => dev.Contains(w))), "guardia: nessuna apertura in DevicesModule.Export");
         // ExportOpener chiamato solo da OperationBar, solo dentro OnOpenFileClick/OnOpenFolderClick, collegati solo a Ui.Btn
         var users = xfiles.Where(kv => !kv.Key.EndsWith("ExportOpener.cs") && kv.Value.Contains("ExportOpener.")).Select(kv => Path.GetFileName(kv.Key)).ToList();
-        Eq("CableModule.Session.cs,CableModule.Steps.cs,OperationBar.cs,SpeedModule.History.cs,WifiModule.cs", string.Join(",", users.OrderBy(x => x, StringComparer.Ordinal)), "guardia: ExportOpener usato solo da OperationBar e dai pulsanti «Apri cartella» (lavorazione, risultati 16.10, storico, Wi-Fi), solo su clic");
+        Eq("CableModule.Session.cs,CableModule.Steps.cs,CctvModule.Results.cs,OperationBar.cs,SpeedModule.History.cs,WifiModule.cs", string.Join(",", users.OrderBy(x => x, StringComparer.Ordinal)), "guardia: ExportOpener usato solo da OperationBar e dai pulsanti «Apri cartella» (lavorazione, risultati 16.10, storico, Wi-Fi), solo su clic");
         var xwifi = File.ReadAllLines(Path.Combine(xsrc, "Modules", "WifiModule.cs")).Where(l => l.Contains("ExportOpener.")).ToList();
         Eq(true, xwifi.Count == 1 && xwifi[0].Contains("Ui.Btn(\"Apri cartella\", () =>") && xwifi[0].Contains("ExportOpener.OpenFolder("), "guardia: Wi-Fi apre solo la cartella, dal pulsante «Apri cartella»");
         var calls = System.Text.RegularExpressions.Regex.Matches(bar, @"ExportOpener\.").Count;
@@ -2807,6 +2810,10 @@ if (Environment.GetEnvironmentVariable("GAUGEDUMP") is string gdump && gdump.Len
 { var (q1o, q1f) = Queue1611.Run(); ok += q1o; fail += q1f; }
 { var (l2o, l2f) = L2Fix1611.Run(); ok += l2o; fail += l2f; }
 { var (ixo, ixf) = Indices1611.Run(); ok += ixo; fail += ixf; }
+{ var (t13o, t13f) = Cctv1613.Run(); ok += t13o; fail += t13f; }
+{ var (t14o, t14f) = Cctv1614.Run(); ok += t14o; fail += t14f; }
+{ var (t15o, t15f) = Cctv1615.Run(); ok += t15o; fail += t15f; }
+{ var (t16o, t16f) = Scan1616.Run(); ok += t16o; fail += t16f; }
 Console.WriteLine($"OK {ok}, FALLITI {fail}");
 return fail == 0 ? 0 : 1;
 

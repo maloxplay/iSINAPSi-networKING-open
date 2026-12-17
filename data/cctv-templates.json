@@ -1,0 +1,709 @@
+{
+ "schema": 1,
+ "dbVersion": "2026.12.17.2",
+ "date": "2026-12-17",
+ "name": "iSINAPSi | networKING · database modelli RTSP",
+ "notes": "Modelli scritti da iSINAPSi da documentazione dei produttori e conoscenza generale. Il metodo preferito resta ONVIF GetStreamUri; questi percorsi sono il ripiego e vanno sempre verificati (DESCRIBE).",
+ "vendors": [
+  {
+   "id": "hikvision",
+   "name": "Hikvision",
+   "aliases": [
+    "hikvision",
+    "hangzhou hikvision",
+    "app-webs",
+    "dnvrs-webs",
+    "ds-2cd",
+    "ds-2de",
+    "ds-76",
+    "ds-77",
+    "ds-96"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "isapi",
+     "models": "IPC e NVR con firmware ISAPI (DS-2CD, DS-76xx, DS-77xx, DS-96xx)",
+     "main": "/Streaming/Channels/{ch}01",
+     "sub": "/Streaming/Channels/{ch}02",
+     "notes": "Canale x 100 + 1 = principale, + 2 = secondario."
+    },
+    {
+     "id": "h264-legacy",
+     "models": "firmware precedenti",
+     "main": "/h264/ch{ch}/main/av_stream",
+     "sub": "/h264/ch{ch}/sub/av_stream"
+    }
+   ],
+   "snapshot": "/ISAPI/Streaming/channels/{ch}01/picture",
+   "defaults": [
+    {
+     "user": "admin",
+     "pass": "12345"
+    }
+   ],
+   "notes": "Dal firmware 5.3 la password va impostata all'attivazione: il controllo della password di fabbrica vale solo per apparati vecchi."
+  },
+  {
+   "id": "annke",
+   "name": "Annke",
+   "aliases": [
+    "annke"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "isapi",
+     "models": "IPC e NVR con firmware ISAPI (DS-2CD, DS-76xx, DS-77xx, DS-96xx)",
+     "main": "/Streaming/Channels/{ch}01",
+     "sub": "/Streaming/Channels/{ch}02",
+     "notes": "Canale x 100 + 1 = principale, + 2 = secondario."
+    },
+    {
+     "id": "h264-legacy",
+     "models": "firmware precedenti",
+     "main": "/h264/ch{ch}/main/av_stream",
+     "sub": "/h264/ch{ch}/sub/av_stream"
+    }
+   ],
+   "defaults": [],
+   "notes": "Molti modelli sono OEM Hikvision: stessi percorsi."
+  },
+  {
+   "id": "ezviz",
+   "name": "EZVIZ",
+   "aliases": [
+    "ezviz",
+    "hangzhou ezviz"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "h264-stream",
+     "models": "telecamere EZVIZ con RTSP attivo",
+     "main": "/h264_stream",
+     "sub": "/h264_stream",
+     "notes": "Utente admin, password = codice di verifica di 6 lettere sull'etichetta. RTSP va attivato nell'app EZVIZ."
+    },
+    {
+     "id": "h264-alt",
+     "models": "alcuni modelli EZVIZ",
+     "main": "/H.264",
+     "sub": "/H.264"
+    },
+    {
+     "id": "hik-style",
+     "models": "C6N, C3W, C8C e simili",
+     "main": "/h264/ch1/main/av_stream",
+     "sub": "/h264/ch1/sub/av_stream",
+     "notes": "La password è il codice di verifica sull'etichetta; l'accesso RTSP può essere disattivato dall'app."
+    },
+    {
+     "id": "isapi",
+     "models": "modelli recenti",
+     "main": "/Streaming/Channels/101",
+     "sub": "/Streaming/Channels/102"
+    }
+   ],
+   "defaults": [],
+   "hint": "EZVIZ: nell'app EZVIZ attiva «Visualizzazione live LAN» / RTSP. Utente admin, password = codice di verifica sull'etichetta."
+  },
+  {
+   "id": "dahua",
+   "name": "Dahua",
+   "aliases": [
+    "dahua",
+    "zhejiang dahua",
+    "dh-ipc",
+    "dh-nvr",
+    "dh-xvr"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "realmonitor",
+     "models": "IPC, NVR e XVR",
+     "main": "/cam/realmonitor?channel={ch}&subtype=0",
+     "sub": "/cam/realmonitor?channel={ch}&subtype=1",
+     "notes": "subtype 0 = principale, 1 = secondario, 2 = terzo flusso se presente."
+    }
+   ],
+   "snapshot": "/cgi-bin/snapshot.cgi?channel={ch}",
+   "defaults": [
+    {
+     "user": "admin",
+     "pass": "admin"
+    },
+    {
+     "user": "888888",
+     "pass": "888888"
+    }
+   ],
+   "notes": "Porta di servizio TCP 37777."
+  },
+  {
+   "id": "amcrest",
+   "name": "Amcrest",
+   "aliases": [
+    "amcrest"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "realmonitor",
+     "models": "IPC, NVR e XVR",
+     "main": "/cam/realmonitor?channel={ch}&subtype=0",
+     "sub": "/cam/realmonitor?channel={ch}&subtype=1",
+     "notes": "subtype 0 = principale, 1 = secondario, 2 = terzo flusso se presente."
+    }
+   ],
+   "snapshot": "/cgi-bin/snapshot.cgi?channel={ch}",
+   "defaults": [
+    {
+     "user": "admin",
+     "pass": "admin"
+    }
+   ]
+  },
+  {
+   "id": "imou",
+   "name": "Imou",
+   "aliases": [
+    "imou"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "realmonitor",
+     "models": "IPC, NVR e XVR",
+     "main": "/cam/realmonitor?channel={ch}&subtype=0",
+     "sub": "/cam/realmonitor?channel={ch}&subtype=1",
+     "notes": "subtype 0 = principale, 1 = secondario, 2 = terzo flusso se presente."
+    }
+   ],
+   "defaults": [],
+   "notes": "La password RTSP è il codice di sicurezza sull'etichetta del dispositivo."
+  },
+  {
+   "id": "lorex",
+   "name": "Lorex",
+   "aliases": [
+    "lorex"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "realmonitor",
+     "models": "IPC, NVR e XVR",
+     "main": "/cam/realmonitor?channel={ch}&subtype=0",
+     "sub": "/cam/realmonitor?channel={ch}&subtype=1",
+     "notes": "subtype 0 = principale, 1 = secondario, 2 = terzo flusso se presente."
+    }
+   ],
+   "defaults": [],
+   "notes": "Modelli recenti su piattaforma Dahua; i modelli più vecchi possono usare percorsi diversi."
+  },
+  {
+   "id": "axis",
+   "name": "Axis",
+   "aliases": [
+    "axis",
+    "axis communications"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "vapix",
+     "models": "telecamere e encoder Axis",
+     "main": "/axis-media/media.amp?camera={ch}",
+     "sub": "/axis-media/media.amp?camera={ch}&resolution=640x360",
+     "notes": "Il secondario è lo stesso flusso a risoluzione ridotta."
+    }
+   ],
+   "snapshot": "/axis-cgi/jpg/image.cgi?camera={ch}",
+   "defaults": [
+    {
+     "user": "root",
+     "pass": "pass"
+    }
+   ],
+   "notes": "root/pass solo su firmware molto vecchi; i firmware attuali chiedono la password al primo accesso."
+  },
+  {
+   "id": "reolink",
+   "name": "Reolink",
+   "aliases": [
+    "reolink"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "h264preview",
+     "models": "telecamere e NVR Reolink",
+     "main": "/h264Preview_{ch2}_main",
+     "sub": "/h264Preview_{ch2}_sub"
+    },
+    {
+     "id": "preview-h265",
+     "models": "modelli 4K/H.265",
+     "main": "/Preview_{ch2}_main",
+     "sub": "/Preview_{ch2}_sub"
+    }
+   ],
+   "defaults": [
+    {
+     "user": "admin",
+     "pass": ""
+    }
+   ]
+  },
+  {
+   "id": "uniview",
+   "name": "Uniview (UNV)",
+   "aliases": [
+    "uniview",
+    "zhejiang uniview",
+    "unv"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "unicast",
+     "models": "IPC e NVR Uniview",
+     "main": "/unicast/c{ch}/s0/live",
+     "sub": "/unicast/c{ch}/s1/live"
+    },
+    {
+     "id": "media",
+     "models": "firmware precedenti",
+     "main": "/media/video1",
+     "sub": "/media/video2"
+    }
+   ],
+   "defaults": [
+    {
+     "user": "admin",
+     "pass": "123456"
+    }
+   ]
+  },
+  {
+   "id": "hanwha",
+   "name": "Hanwha Vision (Wisenet)",
+   "aliases": [
+    "hanwha",
+    "wisenet",
+    "samsung techwin",
+    "hanwha techwin"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "profile",
+     "models": "telecamere Wisenet",
+     "main": "/profile2/media.smp",
+     "sub": "/profile3/media.smp",
+     "notes": "I numeri di profilo dipendono dalla configurazione: preferire ONVIF."
+    },
+    {
+     "id": "multi",
+     "models": "telecamere multisensore ed encoder",
+     "main": "/{ch0}/profile2/media.smp",
+     "sub": "/{ch0}/profile3/media.smp"
+    }
+   ],
+   "defaults": [
+    {
+     "user": "admin",
+     "pass": "4321"
+    }
+   ],
+   "notes": "admin/4321 solo su vecchi modelli Samsung."
+  },
+  {
+   "id": "foscam",
+   "name": "Foscam",
+   "aliases": [
+    "foscam",
+    "shenzhen foscam"
+   ],
+   "rtspPort": 88,
+   "templates": [
+    {
+     "id": "video",
+     "models": "modelli HD",
+     "main": "/videoMain",
+     "sub": "/videoSub",
+     "notes": "Su molti modelli la porta RTSP coincide con la porta web (88)."
+    }
+   ],
+   "defaults": [
+    {
+     "user": "admin",
+     "pass": ""
+    }
+   ]
+  },
+  {
+   "id": "tplink-tapo",
+   "name": "TP-Link Tapo",
+   "aliases": [
+    "tapo",
+    "tp-link",
+    "tplink",
+    "tp-link technologies"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "stream",
+     "models": "Tapo C1xx, C2xx, C3xx, C5xx",
+     "main": "/stream1",
+     "sub": "/stream2",
+     "notes": "Serve un «account telecamera» creato dall'app Tapo; i modelli a batteria spesso non hanno RTSP."
+    }
+   ],
+   "defaults": [],
+   "hint": "Tapo: nell'app Tapo crea l'«Account telecamera» (Impostazioni avanzate). Usa quell'utente e quella password."
+  },
+  {
+   "id": "tplink-vigi",
+   "name": "TP-Link VIGI",
+   "aliases": [
+    "vigi",
+    "tp-link vigi",
+    "tplink vigi"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "stream",
+     "models": "telecamere VIGI",
+     "main": "/stream1",
+     "sub": "/stream2"
+    }
+   ],
+   "defaults": []
+  },
+  {
+   "id": "ubiquiti",
+   "name": "Ubiquiti UniFi",
+   "aliases": [
+    "ubiquiti",
+    "unifi",
+    "ubnt"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "protect",
+     "models": "UniFi Protect (tramite console)",
+     "main": "/{token}",
+     "notes": "Abilitare RTSP sulla telecamera in Protect e copiare l'URL rtsps sulla porta 7441: il token non si può indovinare.",
+     "scheme": "rtsps",
+     "port": 7441,
+     "manual": true
+    },
+    {
+     "id": "standalone",
+     "models": "telecamere in modalità autonoma (UniFi Video)",
+     "main": "/s0",
+     "sub": "/s1"
+    }
+   ],
+   "defaults": [
+    {
+     "user": "ubnt",
+     "pass": "ubnt"
+    }
+   ]
+  },
+  {
+   "id": "bosch",
+   "name": "Bosch",
+   "aliases": [
+    "bosch",
+    "bosch security"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "h26x",
+     "models": "telecamere Bosch IP",
+     "main": "/?h26x=4&line={ch}&inst=1",
+     "sub": "/?h26x=4&line={ch}&inst=2",
+     "notes": "inst=1 principale, inst=2 secondario."
+    }
+   ],
+   "snapshot": "/snap.jpg",
+   "defaults": []
+  },
+  {
+   "id": "vivotek",
+   "name": "Vivotek",
+   "aliases": [
+    "vivotek"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "live",
+     "models": "telecamere Vivotek",
+     "main": "/live.sdp",
+     "sub": "/live2.sdp"
+    }
+   ],
+   "snapshot": "/cgi-bin/viewer/video.jpg",
+   "defaults": [
+    {
+     "user": "root",
+     "pass": ""
+    }
+   ]
+  },
+  {
+   "id": "sony",
+   "name": "Sony",
+   "aliases": [
+    "sony"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "media",
+     "models": "telecamere SNC",
+     "main": "/media/video1",
+     "sub": "/media/video2"
+    }
+   ],
+   "defaults": []
+  },
+  {
+   "id": "panasonic-ipro",
+   "name": "Panasonic / i-PRO",
+   "aliases": [
+    "panasonic",
+    "i-pro"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "mediainput",
+     "models": "telecamere i-PRO",
+     "main": "/MediaInput/stream_1",
+     "sub": "/MediaInput/stream_2"
+    },
+    {
+     "id": "h264",
+     "models": "modelli precedenti",
+     "main": "/MediaInput/h264",
+     "sub": "/MediaInput/h264/stream_2"
+    }
+   ],
+   "defaults": []
+  },
+  {
+   "id": "milesight",
+   "name": "Milesight",
+   "aliases": [
+    "milesight"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "main-sub",
+     "models": "telecamere Milesight",
+     "main": "/main",
+     "sub": "/sub"
+    }
+   ],
+   "defaults": []
+  },
+  {
+   "id": "dlink",
+   "name": "D-Link",
+   "aliases": [
+    "d-link",
+    "dlink"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "live",
+     "models": "telecamere DCS",
+     "main": "/live1.sdp",
+     "sub": "/live2.sdp"
+    }
+   ],
+   "defaults": []
+  },
+  {
+   "id": "xiongmai",
+   "name": "XiongMai / XMEye",
+   "aliases": [
+    "xiongmai",
+    "xmeye",
+    "netsurveillance"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "real-stream",
+     "models": "telecamere e DVR XM",
+     "main": "/user={user}&password={pass}&channel={ch}&stream=0.sdp?real_stream",
+     "sub": "/user={user}&password={pass}&channel={ch}&stream=1.sdp?real_stream",
+     "notes": "Le credenziali stanno nel percorso."
+    }
+   ],
+   "defaults": [
+    {
+     "user": "admin",
+     "pass": ""
+    }
+   ]
+  },
+  {
+   "id": "eufy",
+   "name": "Eufy Security",
+   "aliases": [
+    "eufy"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "live",
+     "models": "modelli con RTSP abilitabile dall'app",
+     "main": "/live0",
+     "notes": "Disponibile solo su alcuni modelli alimentati, va attivato nell'app."
+    }
+   ],
+   "defaults": []
+  },
+  {
+   "id": "onvif-generico",
+   "name": "Generico ONVIF / sconosciuto",
+   "aliases": [
+    "onvif"
+   ],
+   "rtspPort": 554,
+   "templates": [
+    {
+     "id": "onvif1",
+     "models": "molti modelli economici",
+     "main": "/onvif1",
+     "sub": "/onvif2"
+    },
+    {
+     "id": "live-ch00",
+     "models": "telecamere con chip HiSilicon",
+     "main": "/live/ch00_0",
+     "sub": "/live/ch00_1"
+    },
+    {
+     "id": "11-12",
+     "models": "telecamere economiche",
+     "main": "/11",
+     "sub": "/12"
+    },
+    {
+     "id": "stream",
+     "models": "vari",
+     "main": "/stream1",
+     "sub": "/stream2"
+    },
+    {
+     "id": "live",
+     "models": "vari",
+     "main": "/live"
+    }
+   ],
+   "defaults": [],
+   "notes": "Ultimo ripiego: provare prima ONVIF GetStreamUri."
+  }
+ ],
+ "recorders": [
+  {
+   "id": "hikvision-nvr",
+   "vendor": "hikvision",
+   "name": "Hikvision NVR/DVR",
+   "main": "/Streaming/Channels/{ch}01",
+   "sub": "/Streaming/Channels/{ch}02",
+   "firstChannel": 1,
+   "maxChannels": 256,
+   "notes": "Canale 1 = 101/102, canale 2 = 201/202. Sui DVR ibridi i canali IP possono iniziare dopo quelli analogici."
+  },
+  {
+   "id": "dahua-nvr",
+   "vendor": "dahua",
+   "name": "Dahua NVR/XVR",
+   "main": "/cam/realmonitor?channel={ch}&subtype=0",
+   "sub": "/cam/realmonitor?channel={ch}&subtype=1",
+   "firstChannel": 1,
+   "maxChannels": 256
+  },
+  {
+   "id": "amcrest-nvr",
+   "vendor": "amcrest",
+   "name": "Amcrest NVR",
+   "main": "/cam/realmonitor?channel={ch}&subtype=0",
+   "sub": "/cam/realmonitor?channel={ch}&subtype=1",
+   "firstChannel": 1,
+   "maxChannels": 64
+  },
+  {
+   "id": "lorex-nvr",
+   "vendor": "lorex",
+   "name": "Lorex NVR (piattaforma Dahua)",
+   "main": "/cam/realmonitor?channel={ch}&subtype=0",
+   "sub": "/cam/realmonitor?channel={ch}&subtype=1",
+   "firstChannel": 1,
+   "maxChannels": 64
+  },
+  {
+   "id": "reolink-nvr",
+   "vendor": "reolink",
+   "name": "Reolink NVR / Home Hub",
+   "main": "/h264Preview_{ch2}_main",
+   "sub": "/h264Preview_{ch2}_sub",
+   "firstChannel": 1,
+   "maxChannels": 36
+  },
+  {
+   "id": "uniview-nvr",
+   "vendor": "uniview",
+   "name": "Uniview NVR",
+   "main": "/unicast/c{ch}/s0/live",
+   "sub": "/unicast/c{ch}/s1/live",
+   "firstChannel": 1,
+   "maxChannels": 256
+  },
+  {
+   "id": "hanwha-nvr",
+   "vendor": "hanwha",
+   "name": "Wisenet NVR",
+   "main": "/LiveChannel/{ch0}/media.smp",
+   "sub": "/LiveChannel/{ch0}/media.smp/profile=2",
+   "firstChannel": 1,
+   "maxChannels": 128,
+   "notes": "Numerazione da 0; verificare il profilo del secondario sul modello."
+  },
+  {
+   "id": "xiongmai-dvr",
+   "vendor": "xiongmai",
+   "name": "DVR/NVR XMEye",
+   "main": "/user={user}&password={pass}&channel={ch}&stream=0.sdp?real_stream",
+   "sub": "/user={user}&password={pass}&channel={ch}&stream=1.sdp?real_stream",
+   "firstChannel": 1,
+   "maxChannels": 64
+  },
+  {
+   "id": "axis-encoder",
+   "vendor": "axis",
+   "name": "Axis encoder multicanale",
+   "main": "/axis-media/media.amp?camera={ch}",
+   "sub": "/axis-media/media.amp?camera={ch}&resolution=640x360",
+   "firstChannel": 1,
+   "maxChannels": 16
+  }
+ ]
+}

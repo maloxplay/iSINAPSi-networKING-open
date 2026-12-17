@@ -60,9 +60,9 @@ namespace ISinapsiNetworking.Modules
             _call = Ui.Check("Chiamata simulata UDP (voce e video)", true); _call.Name = "qr-chiamata";
             _term = Ui.Input(_ctx.Data.Cable?.Host ?? "", 200, "IP del server di test (facoltativo)"); _term.Name = "qr-terminatore";
             _label = Ui.Input(_ctx.Data.QualityLabel, 280, "facoltativa, es. Ufficio 2 – postazione Wi-Fi"); _label.Name = "qr-etichetta";
-            _start = Ui.Btn("Avvia test qualità", () => _ = Run(), true); _start.Name = "qr-avvia";
-            _stop = Ui.Btn("Ferma", () => _cts?.Cancel()); _stop.Name = "qr-ferma"; _stop.IsEnabled = false;
-            _sample = Ui.Btn("Dati di esempio", () => Show(NetQuality.Sample("tutte"), true)); _sample.Name = "qr-esempio";
+            _start = Ui.Btn("Avvia test qualità", () => _ = Run(), true); _start.Name = "qr-avvia"; ToolTip.SetTip(_start, "Avvia il test di stabilità e qualità della connessione (rete locale, gestore e Internet).");
+            _stop = Ui.Btn("Ferma", () => _cts?.Cancel()); _stop.Name = "qr-ferma"; _stop.IsEnabled = false; ToolTip.SetTip(_stop, "Interrompe il test qualità mantenendo i campioni già raccolti.");
+            _sample = Ui.Btn("Dati di esempio", () => Show(NetQuality.Sample("tutte"), true)); _sample.Name = "qr-esempio"; ToolTip.SetTip(_sample, "Carica un risultato dimostrativo per vedere come leggere punteggi e grafici.");
             ToolTip.SetTip(_sample, "Mostra un test simulato con tutte le anomalie (picco, jitter, perdita, interruzione, bufferbloat, roaming Wi-Fi).");
             _op = new OperationBar(_ctx, "qr", "Qualità rete") { CustomExport = Export }; _op.Cancel = () => _cts?.Cancel(); _op.ShowStopButton = false;
             _tiles = new WrapPanel { Name = "qr-tessere", Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 6) };
@@ -72,8 +72,8 @@ namespace ISinapsiNetworking.Modules
             _idxNotes = new TextBlock { Name = "qr-indici-dettaglio", TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Justify, Foreground = Ui.TextDim, Margin = new Thickness(0, 2, 0, 2) };
             _legPick = Ui.Combo(380, Array.Empty<object>()); _legPick.Name = "qr-tratta";
             _legPick.SelectionChanged += (_, _) => DrawCharts();
-            _timeline = new ResponsiveChart { Name = "qr-linea-temporale", HeightRatio = 0.34, MinChartHeight = 240, MaxChartHeight = 420, Margin = new Thickness(0, 4, 0, 6) };
-            _wifi = new ResponsiveChart { Name = "qr-grafico-wifi", HeightRatio = 0.17, MinChartHeight = 140, MaxChartHeight = 220, IsVisible = false };
+            _timeline = new ResponsiveChart { Name = "qr-linea-temporale", HeightRatio = 0.34, ViewportCap = 0.36, MinChartHeight = 240, MaxChartHeight = 420, Margin = new Thickness(0, 4, 0, 6) };
+            _wifi = new ResponsiveChart { Name = "qr-grafico-wifi", HeightRatio = 0.17, ViewportCap = 0.2, MinChartHeight = 140, MaxChartHeight = 220, IsVisible = false };
             _summary = new TextBlock { Name = "qr-riepilogo", TextWrapping = TextWrapping.Wrap, Foreground = Ui.Text, Margin = new Thickness(0, 2, 0, 4) };
             _diag = new TextBlock { Name = "qr-diagnosi", TextWrapping = TextWrapping.Wrap, Foreground = Ui.Text, Margin = new Thickness(0, 4, 0, 4) };
             _hist = new TextBlock { Name = "qr-storico", TextWrapping = TextWrapping.Wrap, Foreground = Ui.Text, FontFamily = Ui.Mono, FontSize = Ui.Fs(12) };
@@ -89,16 +89,19 @@ namespace ISinapsiNetworking.Modules
                     Ui.TitleBox("Qualità rete"),
                     Ui.NoteBox("Misura in background, tratta per tratta, quanto la rete è adatta a chiamate e videochiamate: host → gateway/access point, gateway → gestore, Internet (DNS pubblici, Google Meet, Microsoft Teams, WhatsApp). Punteggio 0-100, MOS stimato e diagnosi in chiaro."),
                     Ui.Card(new StackPanel { Children = {
+                        (_qrConfig = new StackPanel { Name = "qr-impostazioni", Children = {
                         _picker,
                         Ui.Row(Ui.Label("Durata minuti"), _minutes, _cont),
                         Ui.Row(_bloat, _bloatSrc),
                         Ui.Row(_call, Ui.Label("Server di test"), _term),
                         Ui.Row(Ui.Label("Etichetta / luogo"), _label),
-                        Ui.Row(_start, _stop, _sample),
+                        } }),
+                        Ui.Row(_start, _stop, _sample, CfgBtn()),
                         _op,
                     } }),
+                    // 16.16: punteggi e linea temporale subito sotto i comandi (visibili durante il test), poi indici e verdetto
+                    Ui.Card(new StackPanel { Name = "qr-punteggi-scheda", Children = { _tiles, Ui.Boxed(_summary), Ui.Row(Ui.Label("Tratta nel grafico"), _legPick), _timeline, _wifi } }),
                     Ui.Card(new StackPanel { Name = "qr-indici-scheda", Children = { Ui.Label("Dove sta il problema? Indici 0-100 e verdetto (solo dai campioni del test)"), _semaforo, _idx, Ui.Boxed(_verdict), Ui.Boxed(_idxNotes) } }),
-                    Ui.Card(new StackPanel { Children = { _tiles, Ui.Boxed(_summary), Ui.Row(Ui.Label("Tratta nel grafico"), _legPick), _timeline, _wifi } }),
                     Ui.Card(new StackPanel { Children = { Ui.Label("Diagnosi automatica"), Ui.Boxed(_diag) } }),
                     Ui.Card(new StackPanel { Children = { Ui.Label("Storico (ultimi test, dal più recente)"), new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, Content = _hist } } }),
                     Ui.NoteBox("Misura la rete, non i server: campioni ICMP (eco) ogni 200 ms; servizi con la sola apertura della connessione TCP 443 (niente HTTPS) ogni secondo agli endpoint indicati nella documentazione ufficiale; jitter RFC 3550; MOS con E-model ITU-T G.107 semplificato (formula nel PDF). Il carico per il bufferbloat dura 20 s in download e 20 s in upload.", true),
@@ -106,6 +109,12 @@ namespace ISinapsiNetworking.Modules
                 }
             } };
         }
+
+        // 16.16: impostazioni richiudibili (si richiudono all'avvio del test)
+        private StackPanel _qrConfig = null!; private Button _qrCfgBtn = null!;
+        internal bool SettingsVisible => _qrConfig.IsVisible;
+        internal void ShowSettings(bool show) { _qrConfig.IsVisible = show; _qrCfgBtn.Content = show ? "⚙ Nascondi impostazioni" : "⚙ Mostra impostazioni"; }
+        private Button CfgBtn() { _qrCfgBtn = Ui.Btn("⚙ Nascondi impostazioni", () => ShowSettings(!_qrConfig.IsVisible)); _qrCfgBtn.Name = "qr-impostazioni-mostra"; ToolTip.SetTip(_qrCfgBtn, "Mostra o nasconde le opzioni del test per tenere punteggi e grafico sempre in vista."); return _qrCfgBtn; }
 
         /// <summary>Elenco schede (selettore comune NicPicker); simulated = schede simulate dei test.</summary>
         internal void RefreshNics(List<NicCandidate>? simulated = null) { if (simulated != null) NicPicker.Source = () => simulated; _picker.Refresh(); }
@@ -159,7 +168,7 @@ namespace ISinapsiNetworking.Modules
                 ArpLookup = ip => { try { var a = Platform.PlatformServices.Current.Arp; return a.IsAvailable ? a.Resolve(ip) : ""; } catch { return ""; } },
             };
             if (o.BloatViaTerminator && o.Terminator.Trim().Length == 0) { await Dialogs.Show(_ctx.MainWindow, "Per il carico con iperf3 indicare l'IP del server di test, oppure scegliere il carico HTTP Cloudflare.", Title); return; }
-            _cts = new CancellationTokenSource(); _start.IsEnabled = false; _stop.IsEnabled = true; _sample.IsEnabled = false; _op.ClearExport();
+            _cts = new CancellationTokenSource(); _start.IsEnabled = false; _stop.IsEnabled = true; _sample.IsEnabled = false; _op.ClearExport(); ShowSettings(false);
             _op.Start(o.Continuous ? "Test continuo in corso (Ferma per terminare)" : $"Test di {o.Minutes} minuti in corso", o.Continuous);
             Log(o.Continuous ? "Avvio test continuo." : $"Avvio test di {o.Minutes} minuti.");
             QualityRun? res = null;

@@ -27,6 +27,9 @@ else AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions
 OuiDb oui; using (var s = typeof(App).Assembly.GetManifestResourceStream("oui.tsv.gz")!) oui = OuiDb.Load(s);
 // 16.10: l'app parte sempre in «Semplice»; le prove delle versioni precedenti verificano la vista completa («Esperto»), Ridotta1610Ui la Semplice
 CableModule.StartExpertForTest = true;
+if (Environment.GetEnvironmentVariable("ONLY1616UI") == "1") { var (o16, f16) = Layout1616Ui.Run(oui); Console.WriteLine($"UI1616: OK {o16}, FALLITI {f16}"); return f16 == 0 ? 0 : 1; }
+if (Environment.GetEnvironmentVariable("ONLY1614UI") == "1") { var (oc14, fc14) = Cctv1614Ui.Run(oui); Console.WriteLine($"UI1614: OK {oc14}, FALLITI {fc14}"); return fc14 == 0 ? 0 : 1; }
+if (Environment.GetEnvironmentVariable("ONLY1613UI") == "1") { var (oc13, fc13) = Cctv1613Ui.Run(oui); Console.WriteLine($"UI1613: OK {oc13}, FALLITI {fc13}"); return fc13 == 0 ? 0 : 1; }
 if (Environment.GetEnvironmentVariable("ONLYTERM1611") == "1") { var (ot, ft) = Terminale1611Ui.Run(oui); Console.WriteLine($"TERM1611: OK {ot}, FALLITI {ft}"); return ft == 0 ? 0 : 1; }
 if (Environment.GetEnvironmentVariable("ONLY1611UI") == "1") { var (oc, fc) = Calc1611Ui.Run(oui); var (oq, fq) = Queue1611Ui.Run(oui); var (ol, fl) = L2Fix1611Ui.Run(oui); var (oi, fi) = Indici1611Ui.Run(oui); var (ot2, ft2) = Terminale1611Ui.Run(oui); Console.WriteLine($"UI1611: OK {oc + oq + ol + oi + ot2}, FALLITI {fc + fq + fl + fi + ft2}"); return fc + fq + fl + fi + ft2 == 0 ? 0 : 1; }
 if (Environment.GetEnvironmentVariable("ONLY1610RUI") == "1") { var (orr, frr) = Ridotta1610Ui.Run(oui); Console.WriteLine($"UI1610R: OK {orr}, FALLITI {frr}"); return frr == 0 ? 0 : 1; }
@@ -521,7 +524,7 @@ foreach (var (what, data) in datasets)
     c4.Modules.AddRange(NkContext.Discover());
     foreach (var m in c4.Modules) m.Initialize(c4);
     // minimo di barre per modulo; un modulo nuovo non classificato fa fallire il test (va deciso se ha processi)
-    var required = new Dictionary<string, int> { ["dispositivi"] = 1, ["terminale"] = 1, ["scheda"] = 1, ["diagnostica"] = 4, ["manutenzione"] = 1, ["speedtest"] = 3, ["strumenti"] = 4, ["cavo"] = 1, ["wifi"] = 1, ["qualita"] = 1, ["attrezzi"] = 8, ["mappa"] = 2, ["avanzata"] = 6, ["strumenti-windows"] = 0 /* solo avvio di strumenti di Windows */, ["calcolatore-ip"] = 0 /* calcoli locali, export propri del piano DHCP */, ["conflitti-vlan"] = 1, ["info"] = 0 /* nessun processo: solo dati e licenze */ };
+    var required = new Dictionary<string, int> { ["tvcc"] = 1, ["dispositivi"] = 1, ["terminale"] = 1, ["scheda"] = 1, ["diagnostica"] = 4, ["manutenzione"] = 1, ["speedtest"] = 3, ["strumenti"] = 4, ["cavo"] = 1, ["wifi"] = 1, ["qualita"] = 1, ["attrezzi"] = 8, ["mappa"] = 2, ["avanzata"] = 6, ["strumenti-windows"] = 0 /* solo avvio di strumenti di Windows */, ["calcolatore-ip"] = 0 /* calcoli locali, export propri del piano DHCP */, ["conflitti-vlan"] = 1, ["info"] = 0 /* nessun processo: solo dati e licenze */ };
     w4.Show();
     foreach (var m in c4.Modules)
     {
@@ -1599,6 +1602,14 @@ foreach (var (what, data) in datasets)
 { var (q11a, q11b) = Queue1611Ui.Run(oui); ok += q11a; fail += q11b; }
 { var (l2a, l2b) = L2Fix1611Ui.Run(oui); ok += l2a; fail += l2b; }
 { var (t11a, t11b) = Terminale1611Ui.Run(oui); ok += t11a; fail += t11b; }
+{ var (c13a, c13b) = Cctv1613Ui.Run(oui); ok += c13a; fail += c13b; }
+{ var (c14a, c14b) = Cctv1614Ui.Run(oui); ok += c14a; fail += c14b; }
+{ var (c14a, c14b) = Cctv1614Ui.Run(oui); ok += c14a; fail += c14b; }
+{ var (c15a, c15b) = Cctv1615Ui.Run(oui); ok += c15a; fail += c15b; }
+{ var (l16a, l16b) = Layout1616Ui.Run(oui); ok += l16a; fail += l16b; }
+{ var (p17a, p17b) = Polish1617Ui.Run(oui); ok += p17a; fail += p17b; }
+{ var (n17a, n17b) = NetLive1617Ui.Run(oui); ok += n17a; fail += n17b; }
+{ var (p18a, p18b) = Polish1618Ui.Run(oui); ok += p18a; fail += p18b; }
 { var (ixa, ixb) = Indici1611Ui.Run(oui); ok += ixa; fail += ixb; }
 Console.WriteLine($"UI: OK {ok}, FALLITI {fail}");
 return fail == 0 ? 0 : 1;

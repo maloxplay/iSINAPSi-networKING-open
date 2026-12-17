@@ -9,10 +9,10 @@ namespace ISinapsiNetworking
         public const string Name = "iSINAPSi | networKING";
         public const string NameTm = "iSINAPSi | networKING";
         public const string Slug = "iSINAPSi-networKING";
-        public const string Version = "0.1.0-alpha16.11-test";
+        public const string Version = "0.1.0-alpha16.18-gpl";
         /// <summary>
         /// 16.10: ETICHETTA DEL CANALE, unico punto da cambiare. Vuota = nessuna etichetta (come ora); per esempio "beta" mostra
-        /// «0.1.0-alpha16.11-test beta» nel titolo della finestra, nell'intestazione e in Informazioni. Non cambia nomi di exe, cartelle e ZIP.
+        /// «0.1.0-alpha16.18-gpl beta» nel titolo della finestra, nell'intestazione e in Informazioni. Non cambia nomi di exe, cartelle e ZIP.
         /// </summary>
         public const string Stage = "";
         /// <summary>Versione mostrata nell'interfaccia: <see cref="Version"/> più l'eventuale <see cref="Stage"/>.</summary>
@@ -20,6 +20,8 @@ namespace ISinapsiNetworking
         public const string Tagline = "Il coltellino svizzero per le reti";
         /// <summary>alpha16.10: scopo del prodotto (Informazioni, note di rilascio).</summary>
         public const string Purpose = "networKING è un software per valutare le prestazioni, gestire la manutenzione, ottimizzare e aggiornare sistemi di rete a cablaggio strutturato, cablati e wireless.";
+        /// <summary>16.18: origine territoriale della suite iSINAPSi.</summary>
+        public const string Origin = "iSINAPSi | networKING fa parte dei primi software creati nel piccolo Comune di Sigillo (PG).";
         /// <summary>Firma obbligatoria (regola di Manuele): sempre "iSINAPSi" + "developed by Manuele Cesarini overnext" (overnext minuscolo).</summary>
         public const string Signature = "iSINAPSi";
         /// <summary>Dicitura predefinita (interfaccia e file senza personalizzazione).</summary>

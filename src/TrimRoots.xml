@@ -14,4 +14,7 @@
   <assembly fullname="System.Runtime.Serialization.Xml" preserve="all" />
   <assembly fullname="System.Private.DataContractSerialization" preserve="all" />
   <assembly fullname="System.Text.Json" preserve="all" />
+  <!-- 16.14: anteprima TVCC (LibVLCSharp usa P/Invoke e riflessione) -->
+  <assembly fullname="LibVLCSharp" preserve="all" />
+  <assembly fullname="LibVLCSharp.Avalonia" preserve="all" />
 </linker>

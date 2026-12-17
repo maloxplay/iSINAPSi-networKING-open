@@ -18,7 +18,7 @@ namespace ISinapsiNetworking.UI
         public static void Record(NkContext ctx, string section, string title, IEnumerable<string> summary, string path)
         {
             if (ctx.Job == null) return;
-            var sec = section switch { "qualita-rete" => "Qualità rete", "mappa-rete" => "Mappa di rete", var x when x.StartsWith("speed") || x.StartsWith("internet") => "Speed test", var x when x.StartsWith("wifi") => "Wi-Fi", var x when x.StartsWith("cavo") || x.StartsWith("collaudo") => "Collaudo cavi/link", _ => section };
+            var sec = section switch { "qualita-rete" => "Qualità rete", "mappa-rete" => "Mappa di rete", var x when x.StartsWith("speed") || x.StartsWith("internet") => "Speed test", var x when x.StartsWith("wifi") => "Wi-Fi", var x when x.StartsWith("tvcc") => "TVCC", var x when x.StartsWith("cavo") || x.StartsWith("collaudo") => "Collaudo cavi/link", _ => section };
             JobStore.AddSection(ctx.Job, sec, title, string.Join(" · ", summary), path);
         }
         public static async Task<string?> Save(NkContext ctx, SimpleReport r, string prefix, string kind)

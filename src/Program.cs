@@ -119,7 +119,14 @@ namespace ISinapsiNetworking
             if (args.Length >= 2 && args[0] == "--prova-cavo") return ProvaCavo(args);
 #endif
             AppDomain.CurrentDomain.UnhandledException += (s, e) => CrashLog.Fatal(e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString()), e.IsTerminating);
-            System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (s, e) => { Diag.Write("Task non osservato", e.Exception); e.SetObserved(); };
+            var unobserved = new Core.LogThrottle(10, System.TimeSpan.FromMinutes(1)); // 16.16: mai raffiche di megabyte nel log (blocco della 16.15)
+            System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (s, e) =>
+            {
+                e.SetObserved();
+                if (!unobserved.ShouldWrite(e.Exception, out var summary)) { if (summary != null) Diag.Write("Task non osservato", new System.Exception(summary)); return; }
+                if (summary != null) Diag.Write("Task non osservato · " + summary);
+                Diag.Write("Task non osservato (i successivi uguali non vengono registrati)", e.Exception);
+            };
             Diag.Write("Avvio");
             FileLog.Write($"Avvio {Brand.Name} {Brand.Version} ({(AppPaths.Portable ? "portable" : "installata")}) dati={AppPaths.Data}");
             try { KnownHosts.Migrate(AppPaths.KnownHosts); } catch { }

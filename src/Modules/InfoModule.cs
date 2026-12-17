@@ -130,6 +130,7 @@ namespace ISinapsiNetworking.Modules
                     new TextBlock { Text = Brand.Copyright, Foreground = Ui.TextDim, Margin = new Thickness(0, 2, 0, 0) },
                     // alpha16.10: scopo del prodotto (testo giustificato, senza sillabazione)
                     new TextBlock { Name = "info-scopo", Text = Brand.Purpose, TextWrapping = TextWrapping.Wrap, Foreground = Ui.Text, Margin = new Thickness(0, 6, 0, 0) },
+                    new TextBlock { Name = "info-origine", Text = Brand.Origin, TextWrapping = TextWrapping.Wrap, Foreground = Ui.TextDim, Margin = new Thickness(0, 3, 0, 0) },
                 }
             };
             var top = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };

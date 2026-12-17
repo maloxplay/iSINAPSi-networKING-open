@@ -180,9 +180,8 @@ namespace ISinapsiNetworking
         {
             _filter.Cols = cols; _filter.Rows = rows;
             var t = new TcpClient { NoDelay = true };
-            var connect = t.ConnectAsync(_s.Host, _s.Port);
-            if (await Task.WhenAny(connect, Task.Delay(15000, ct)).ConfigureAwait(false) != connect) { t.Close(); throw new TimeoutException("Timeout di connessione."); }
-            await connect.ConfigureAwait(false);
+            try { await Net.ProbeUtil.ConnectAsync(t, _s.Host, _s.Port, 15000, ct).ConfigureAwait(false); } // 16.16: timeout tramite token, nessun task abbandonato
+            catch { t.Close(); throw; }
             _tcp = t; _ns = t.GetStream();
             _ = Task.Run(ReadLoop);
         }
