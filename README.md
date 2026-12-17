@@ -254,7 +254,7 @@ Testi completi: [LICENSE](LICENSE) (GPL-3.0) · [TRADEMARKS.md](TRADEMARKS.md) (
 
 <div align="justify">
 
-**Download disponibili su richiesta o prossimamente.** Per compilare da sé la versione portable: [CONTRIBUTING.md](CONTRIBUTING.md).
+**Versione portable per Windows x64 (GPL-3.0):** [scarica lo zip della release v0.1.0-alpha16.11-gpl](https://github.com/maloxplay/iSINAPSi-networKING-open/releases/download/v0.1.0-alpha16.11-gpl/iSINAPSi-networKING-0.1.0-alpha16.11-gpl-win-x64-portable.zip) · [pagina della release e SHA-256](https://github.com/maloxplay/iSINAPSi-networKING-open/releases/tag/v0.1.0-alpha16.11-gpl) · [codice sorgente](https://github.com/maloxplay/iSINAPSi-networKING-open). Per compilare da sé la versione portable: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 </div>
 
