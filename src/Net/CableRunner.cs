@@ -82,7 +82,7 @@ namespace ISinapsiNetworking.Net
                     var v = await Task.Run(() => bp(src, dst, size, timeoutMs, df)).ConfigureAwait(false);
                     if (v >= 0) { _bothFail = 0; return v; }
                 }
-                // alpha16.4: il ping legato non ha avuto risposta: si prova anche il ping di sistema (per 198.18.37.1 la rotta del cavo diretto è su questa sola scheda).
+                // alpha16.4: il ping legato non ha avuto risposta: si prova anche il ping di sistema (per il cavo diretto la rotta è su questa sola scheda).
                 // Se questo risponde, per il resto della prova si usa quello; se nemmeno questo risponde, dopo 3 insuccessi di fila si torna al solo ping legato.
                 if (_bothFail < 3 || _sysPing)
                 {
@@ -396,7 +396,7 @@ namespace ISinapsiNetworking.Net
 
         private async Task Throughput(CableTestConfig c, CableTestResult r, int udpSecs, CancellationToken ct)
         {
-            var host = ConnectHostFor != null ? ConnectHostFor(c.Host.Trim()) : c.Host.Trim();   // alpha16.2: sottorete di servizio (198.18.37.1) se attiva
+            var host = ConnectHostFor != null ? ConnectHostFor(c.Host.Trim()) : c.Host.Trim();
             Begin($"preparazione del collegamento e ping a riposo ({c.PingCount} pacchetti)", c.PingCount * 0.2 + 2);
             await IdlePingPhase(c, r, host, ct).ConfigureAwait(false);
             End();

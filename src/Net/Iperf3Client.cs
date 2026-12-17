@@ -125,24 +125,6 @@ namespace ISinapsiNetworking.Net
         public static IPAddress? SourceFor(IPAddress target)
         {
             if (SourceHints.TryGetValue(target.ToString(), out var v)) return v;
-            // alpha16.3: verso la sottorete di servizio, se il PC ha un indirizzo 198.18.37.x su una scheda, usarlo come origine anche senza sonda precedente
-            var b = target.GetAddressBytes();
-            if (b.Length == 4 && b[0] == 198 && (b[1] == 18 || b[1] == 19))
-            {
-                try
-                {
-                    foreach (var n in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
-                    {
-                        if (n.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
-                        foreach (var u in n.GetIPProperties().UnicastAddresses)
-                        {
-                            var c = u.Address.GetAddressBytes();
-                            if (c.Length == 4 && c[0] == 198 && (c[1] == 18 || c[1] == 19) && !u.Address.Equals(target)) return u.Address;
-                        }
-                    }
-                }
-                catch { }
-            }
             return null;
         }
         public static void SetSource(IPAddress target, IPAddress? via) { if (via != null) SourceHints[target.ToString()] = via; else SourceHints.TryRemove(target.ToString(), out _); }

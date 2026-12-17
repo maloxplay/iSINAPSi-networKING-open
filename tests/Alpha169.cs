@@ -29,22 +29,22 @@ static partial class Alpha167
     static void RunA169()
     {
         // ---------- 1) ping a riposo: attesa di risposte stabili
-        var cfg = new CableTestConfig { Host = "198.18.37.1", PingCount = 8 };
+        var cfg = new CableTestConfig { Host = "192.168.10.2", PingCount = 8 };
         var res = new CableTestResult { Config = cfg };
         var run = FakeRunner(k => k >= 3, out var log);   // primi due ping persi, poi sempre risposte
-        run.IdlePingPhase(cfg, res, "198.18.37.1", CancellationToken.None).GetAwaiter().GetResult();
+        run.IdlePingPhase(cfg, res, "192.168.10.2", CancellationToken.None).GetAwaiter().GetResult();
         True(log.Any(l => l.Contains("Ping di preparazione: 3 risposte di fila")) && res.IdlePing!.Sent == 8 && res.IdlePing.Received == 8 && !res.IdleRepeated, "ping a riposo: attende 3 risposte di fila e le registra (" + string.Join(" | ", log) + ")");
 
         // attesa non raggiunta (risposte mai consecutive): messaggio e il ping parte comunque
         var res2 = new CableTestResult { Config = cfg };
         var run2 = FakeRunner(k => k <= 1 || k % 2 == 0 && k < 40, out var log2, stableTimeoutMs: 400);
-        run2.IdlePingPhase(cfg, res2, "198.18.37.1", CancellationToken.None).GetAwaiter().GetResult();
+        run2.IdlePingPhase(cfg, res2, "192.168.10.2", CancellationToken.None).GetAwaiter().GetResult();
         True(log2.Any(l => l.Contains("risposte di fila non raggiunte") && l.Contains("il ping a riposo parte comunque")), "attesa limitata: «non raggiunte», il ping a riposo parte comunque (" + string.Join(" | ", log2.Take(4)) + ")");
 
         // ---------- 2) perdite all'inizio: serie ripetuta una volta; la seconda pulita sostituisce la prima, nota informativa
         var res3 = new CableTestResult { Config = cfg };
         var run3 = FakeRunner(k => !(k >= 5 && k <= 9), out var log3);   // 1 risposta + 3 di assestamento, poi 5 perse all'inizio della serie, poi tutto bene
-        run3.IdlePingPhase(cfg, res3, "198.18.37.1", CancellationToken.None).GetAwaiter().GetResult();
+        run3.IdlePingPhase(cfg, res3, "192.168.10.2", CancellationToken.None).GetAwaiter().GetResult();
         True(res3.IdleRepeated && res3.IdlePingFirst!.Received == 3 && res3.IdlePing!.Received == 8, $"perdite all'inizio: ripetuto una volta ({res3.IdlePingFirst?.Received}/{res3.IdlePingFirst?.Sent} poi {res3.IdlePing?.Received}/{res3.IdlePing?.Sent})");
         True(log3.Any(l => l.Contains("concentrate all'inizio della serie") && l.Contains("si ripete una volta")) && log3.Any(l => l.Contains("Ping a riposo (ripetuto): 8/8")), "registro: ripetizione annunciata e risultato (" + string.Join(" | ", log3) + ")");
         var ok3 = CleanRun(cfg); ok3.IdlePing = res3.IdlePing; ok3.IdlePingFirst = res3.IdlePingFirst; ok3.IdleRepeated = true; CableEvaluator.Evaluate(ok3);
@@ -54,7 +54,7 @@ static partial class Alpha167
         // ---------- 3) ancora perdite dopo la ripetizione ma resto pulito: PROVA NON VALIDA · DA RIPETERE (non NON CONFORME)
         var res4 = new CableTestResult { Config = cfg };
         var run4 = FakeRunner(k => k <= 4 || k % 5 == 0, out var log4, stableTimeoutMs: 300);   // dopo l'assestamento tutte le risposte sono perse
-        run4.IdlePingPhase(cfg, res4, "198.18.37.1", CancellationToken.None).GetAwaiter().GetResult();
+        run4.IdlePingPhase(cfg, res4, "192.168.10.2", CancellationToken.None).GetAwaiter().GetResult();
         True(res4.IdleRepeated && log4.Count(l => l.Contains("si ripete una volta")) == 1, "ripetizione eseguita una sola volta (" + res4.IdleRepeated + " " + res4.IdlePing?.Received + " " + string.Join(" | ", log4) + ")");
         var bad = CleanRun(cfg);
         bad.IdlePing = new PingStats(); for (int i = 0; i < 20; i++) bad.IdlePing.Rtts.Add(i < 17 ? -1 : 0.8);

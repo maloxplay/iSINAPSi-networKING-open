@@ -14,7 +14,7 @@ static class Alpha166
     static CableTestResult Mk()
     {
         var r = new CableTestResult();
-        r.Config.Category = CableCategory.Cat6; r.Config.Terminator = CableTerminator.OtherIperf3; r.Config.Host = "198.18.37.1"; r.Config.Label = "Cavo 10 metri"; r.Config.Bidir = true; r.Config.Udp = true;
+        r.Config.Category = CableCategory.Cat6; r.Config.Terminator = CableTerminator.OtherIperf3; r.Config.Host = "192.168.10.2"; r.Config.Label = "Cavo 10 metri"; r.Config.Bidir = true; r.Config.Udp = true;
         r.Before = new LinkSnapshot { Name = "Ethernet", Up = true, SpeedMbps = 1000, Duplex = "full", InPackets = 1000, OutPackets = 1000 };
         r.After = new LinkSnapshot { Name = "Ethernet", Up = true, SpeedMbps = 1000, Duplex = "full", InPackets = 900000, OutPackets = 900000 };
         r.Phases.Add(new PhaseResult { Key = "down", Title = "TCP download (terminatore → questo host)", Ran = true, Mbps = 963, Seconds = 5 });

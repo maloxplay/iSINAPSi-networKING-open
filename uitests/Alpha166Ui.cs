@@ -41,7 +41,7 @@ static class Alpha166Ui
         var cm = new CableModule(); cm.Initialize(ctx); w.Content = cm.CreateView(); w.Show(); Dispatcher.UIThread.RunJobs();
         cm.CalibrationAskOverride = () => Task.FromResult(true);
         cm.NewSessionForTest(tmp, "Tessere");
-        cm.SetForTest(2, 2, "198.18.37.1", 5201, "Pi");
+        cm.SetForTest(2, 2, "192.168.10.2", 5201, "Pi");
         cm.RunnerOverride = (cfg, ct) => Task.FromResult(Mk(cfg, cfg.IsCalibration));
 
         foreach (var rapid in new[] { true, false })

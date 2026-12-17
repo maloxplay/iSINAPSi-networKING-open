@@ -71,10 +71,10 @@ static class Ridotta1610Ui
             True(CableModule.InfoText(Find<Button>(w, "cavo-nota-info")!) == CableReport.Disclaimer, "ⓘ accanto al titolo: nota tecnica (avvertenza)");
             True(Find<Button>(w, "cavo-avvia")!.IsEffectivelyVisible, "pulsante «Avvia test» visibile");
 
-            cm.NewSessionForTest(tmp, "Wifi2", "Studio Rossi Srl"); cm.SetForTest(2, 2, "198.18.37.1", 5201, "Pi");
+            cm.NewSessionForTest(tmp, "Wifi2", "Studio Rossi Srl"); cm.SetForTest(2, 2, "192.168.10.2", 5201, "Pi");
             cm.RunnerOverride = (cfg, ct) => Task.FromResult(Mk(cfg, cfg.IsCalibration));
             Dispatcher.UIThread.RunJobs();
-            True((Find<TextBlock>(w, "cavo-altrocapo")!.Text ?? "").Contains("198.18.37.1 · porta 5201"), "riga «Altro capo»: server di test, IP e porta");
+            True((Find<TextBlock>(w, "cavo-altrocapo")!.Text ?? "").Contains("192.168.10.2 · porta 5201"), "riga «Altro capo»: server di test, IP e porta");
             True(!Vis(w, "cavo-altrocapo-scheda"), "Semplice: configurazione completa dell'altro capo chiusa");
             Click(Find<Button>(w, "cavo-altrocapo-cambia")); True(Vis(w, "cavo-altrocapo-scheda") && Vis(w, "cavo-ip"), "«Cambia» apre la configurazione dell'altro capo");
             Click(Find<Button>(w, "cavo-altrocapo-cambia")); True(!Vis(w, "cavo-altrocapo-scheda"), "«Cambia» di nuovo la richiude");

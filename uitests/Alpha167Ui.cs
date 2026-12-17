@@ -101,7 +101,7 @@ static class Alpha167Ui
             var fp = new UiFakePower { Source = "ac", Pct = 100, Plan = "Prestazioni elevate" }; PowerConditions.Reader = fp;
             var wcm = new CableModule(); var wctx = new NkContext(data, oui, w); wcm.Initialize(wctx);
             var ww = new Window { Width = 1500, Height = 1500 }; ww.Content = wcm.CreateView(); ww.Show(); Dispatcher.UIThread.RunJobs();
-            wcm.NewSessionForTest(wtmp, "Wifi"); wcm.SetForTest(2, 2, "198.18.37.1", 5201, "Pi");
+            wcm.NewSessionForTest(wtmp, "Wifi"); wcm.SetForTest(2, 2, "192.168.10.2", 5201, "Pi");
             wcm.CalibrationAskOverride = () => Task.FromResult(true);
             var fake = new UiFakeWifi(); fake.Up["Wi-Fi"] = true; fake.Up["Wi-Fi 2"] = true;
             CableModule.WifiControllerOverride = () => fake; CableModule.WifiFolderOverride = wtmp; CableModule.WifiSettleMs = 0;
@@ -138,7 +138,7 @@ static class Alpha167Ui
             asked = ""; Find<TextBox>(ww, "cavo-etichetta")!.Text = "Presa B2"; Alpha166Ui.Wait(wcm.Run(null, false), 30000); Dispatcher.UIThread.RunJobs();
             True(asked.Length == 0, "la richiesta non si ripete per la stessa condizione nella stessa lavorazione");
             wcm.NoCalAskOverride = m => Task.FromResult(true); fp.Source = "ac"; fp.Pct = 100; _ = 0;
-            fp.Source = "battery"; fp.Pct = 78; wcm.NewSessionForTest(Path.Combine(tmp, "wifi2"), "Wifi2"); Directory.CreateDirectory(Path.Combine(tmp, "wifi2")); wcm.SetForTest(2, 2, "198.18.37.1", 5201, "Pi");
+            fp.Source = "battery"; fp.Pct = 78; wcm.NewSessionForTest(Path.Combine(tmp, "wifi2"), "Wifi2"); Directory.CreateDirectory(Path.Combine(tmp, "wifi2")); wcm.SetForTest(2, 2, "192.168.10.2", 5201, "Pi");
             Alpha166Ui.Wait(wcm.Run(null, true), 30000); Dispatcher.UIThread.RunJobs();
             True(wcm.Session!.Calibrations.Count == 1 && wcm.Session.Calibrations[0].PowerSource == "battery" && wcm.Session.CalibrationLabel(wcm.Session.Calibrations[0]).Contains("a batteria 78%"), "taratura a batteria: condizione registrata ed elencata (" + string.Join(";", wcm.Session.Calibrations.Select(c => c.PowerSource + "/" + c.Reused)) + ")");
             fp.Source = "ac"; fp.Pct = 100; fp.Plan = "Prestazioni elevate";

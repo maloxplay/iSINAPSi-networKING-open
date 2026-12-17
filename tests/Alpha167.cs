@@ -14,7 +14,7 @@ static partial class Alpha167
     static CableTestResult Cable(double down, double up, double bidUp, double bidDown, CableThresholds? thr = null, bool cal = true, double udpLoss = 0, double udpJitter = 0.02, int idleLost = 0, double idleMs = 0.7, int largeLost = 0)
     {
         var r = new CableTestResult();
-        r.Config.Category = CableCategory.Cat5e; r.Config.Terminator = CableTerminator.OtherIperf3; r.Config.Host = "198.18.37.1"; r.Config.Label = "Presa test"; r.Config.Bidir = true; r.Config.Udp = true;
+        r.Config.Category = CableCategory.Cat5e; r.Config.Terminator = CableTerminator.OtherIperf3; r.Config.Host = "192.168.10.2"; r.Config.Label = "Presa test"; r.Config.Bidir = true; r.Config.Udp = true;
         if (cal) { r.Config.BaselineDown = 949.3; r.Config.BaselineUp = 941.0; r.Config.BaselineBidirUp = 937.2; r.Config.BaselineBidirDown = 832.8; r.Config.BaselineText = "taratura di prova"; }
         if (thr != null) r.Config.Thr = thr;
         r.Before = new LinkSnapshot { Name = "Ethernet", Up = true, SpeedMbps = 1000, Duplex = "full", InPackets = 1000, OutPackets = 1000, InErrors = 0, OutErrors = 0, CrcErrors = 0, InDiscards = 0, OutDiscards = 0 };

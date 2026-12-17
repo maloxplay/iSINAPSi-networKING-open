@@ -47,7 +47,7 @@ static class Alpha169Ui
         int n = 0; var lines = new List<string>();
         var runner = new CableRunner { Pinger = (h, s, t, d) => Task.FromResult(reply(Interlocked.Increment(ref n)) ? 0.8 : -1.0), Log = lines.Add, StableTimeoutMs = 400, StableIntervalMs = 20 };
         var r = Alpha166Ui.Mk(cfg, cfg.IsCalibration); r.IdlePing = null;
-        runner.IdlePingPhase(cfg, r, "198.18.37.1", CancellationToken.None).GetAwaiter().GetResult();
+        runner.IdlePingPhase(cfg, r, "192.168.10.2", CancellationToken.None).GetAwaiter().GetResult();
         var log = Find<TextBox>(w, "cavo-registro")!; log.Text += string.Join("\n", lines) + "\n";
         var lp = new PingStats { Label = "sotto carico", Size = 32 }; for (int i = 0; i < 30; i++) lp.Rtts.Add(12 + i % 3); r.LoadPing = lp;
         CableEvaluator.Evaluate(r); return r;
@@ -63,7 +63,7 @@ static class Alpha169Ui
         var fp = new UiFakePower { Source = "battery", Pct = 92, Plan = "Prestazioni migliori" }; PowerConditions.Reader = fp;
         var perf = new UiFakePerf { Cur = WindowsPowerPerfController.OverlayBest };
         CableModule.PerfControllerOverride = () => perf;
-        cm.NewSessionForTest(tmp, "Lavoro 16.9"); cm.SetForTest(2, 2, "198.18.37.1", 5201, "Pi");
+        cm.NewSessionForTest(tmp, "Lavoro 16.9"); cm.SetForTest(2, 2, "192.168.10.2", 5201, "Pi");
         cm.CalibrationAskOverride = () => Task.FromResult(true);
         var log = () => Find<TextBox>(w, "cavo-registro")!.Text ?? "";
         string Esito() => Find<TextBlock>(w, "cavo-esito")?.Text ?? "";
