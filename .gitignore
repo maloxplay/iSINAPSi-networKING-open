@@ -1,0 +1,17 @@
+bin/
+obj/
+publish/
+release/
+*.user
+.vs/
+.vscode/
+*.pfx
+*.p12
+*.key
+.env
+Thumbs.db
+.DS_Store
+*.log
+*.zip
+*.exe
+*.pdb

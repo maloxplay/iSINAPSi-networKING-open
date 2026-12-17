@@ -1,0 +1,24 @@
+iSINAPSi | networKING 16.11 - open source edition (GPL-3.0)
+iSINAPSi · developed by Manuele Cesarini overnext
+
+ITALIANO
+networKING è un'app PORTABLE per Windows 10/11 x64: nessuna installazione. Copiare la cartella dove si vuole (anche su
+una chiavetta USB) e avviare iSINAPSi-networKING.exe. Al primo avvio il programma crea accanto all'eseguibile la
+cartella dati con configurazione, rapporti, sessioni e log; se la cartella non è scrivibile usa Documenti. Gli
+aggiornamenti non la sovrascrivono. Per eliminare tutto basta cancellare la cartella.
+
+Il programma chiede i diritti di amministratore all'avvio (un solo UAC): servono per leggere e configurare le schede di
+rete. All'avvio non esegue alcuna azione di sistema: i comandi che modificano il sistema partono solo da un clic, con
+conferma. Usarlo solo su reti e apparati per i quali si è autorizzati.
+
+ENGLISH
+networKING is a PORTABLE app for Windows 10/11 x64: no installation. Copy the folder anywhere (a USB stick too) and run
+iSINAPSi-networKING.exe. On first start it creates the data folder next to the executable (settings, reports,
+sessions, logs), falling back to Documents if the folder is not writable. Updates never overwrite it.
+
+LICENZA / LICENCE
+Codice: GPL-3.0-only (LICENSE). Il nome «iSINAPSi | networKING» e il logo sono marchi riservati di Manuele Cesarini
+overnext, non coperti dalla licenza (TRADEMARKS.md). Componenti di terze parti: THIRD-PARTY-NOTICES.txt e
+LICENZE-TERZE-PARTI-COMPLETE.txt. Il programma è fornito SENZA ALCUNA GARANZIA (GPL-3.0, sezioni 15 e 16).
+Code: GPL-3.0-only. The name and logo are reserved trademarks of Manuele Cesarini overnext, not covered by the licence.
+The program comes WITHOUT ANY WARRANTY (GPL-3.0, sections 15 and 16).

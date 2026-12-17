@@ -1,0 +1,17 @@
+<linker>
+  <!-- Radici del trimmer (TrimMode=partial): assembly caricati per riflessione/XAML che non vanno ridotti. -->
+  <assembly fullname="iSINAPSi-networKING" preserve="all" />
+  <assembly fullname="Avalonia.Controls.DataGrid" preserve="all" />
+  <assembly fullname="Avalonia.Themes.Fluent" preserve="all" />
+  <assembly fullname="Avalonia.Controls" preserve="all" />
+  <assembly fullname="Avalonia.Base" preserve="all" />
+  <assembly fullname="Avalonia.Markup.Xaml" preserve="all" />
+  <assembly fullname="Renci.SshNet" preserve="all" />
+  <assembly fullname="PdfSharp" preserve="all" />
+  <assembly fullname="MigraDoc.DocumentObjectModel" preserve="all" />
+  <assembly fullname="MigraDoc.Rendering" preserve="all" />
+  <assembly fullname="System.Management" preserve="all" />
+  <assembly fullname="System.Runtime.Serialization.Xml" preserve="all" />
+  <assembly fullname="System.Private.DataContractSerialization" preserve="all" />
+  <assembly fullname="System.Text.Json" preserve="all" />
+</linker>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Banco di prova del modulo «Collaudo cavi/link» (solo sviluppo, non distribuito): client iperf3 contro un vero «iperf3 -s», server
+       NKLAN1, prova completa con valutazione e rapporto su veth/netns con tc netem (vedi tools/prova-cavo.sh). -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><LangVersion>latest</LangVersion><ImplicitUsings>disable</ImplicitUsings><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../src/ISinapsiNetworking.csproj" /></ItemGroup>
+</Project>

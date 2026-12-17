@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/Core/*.cs" />
+    <Compile Include="../../src/Net/*.cs" />
+    <Compile Include="../../src/Report/*.cs" />
+    <Compile Include="../../src/Services/PsJson.cs" />
+    <Compile Include="../../src/Services/SshAlgorithms.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../src/assets/oui.tsv.gz" LogicalName="oui.tsv.gz" />
+    <EmbeddedResource Include="../../src/assets/logo.png" LogicalName="logo.png" />
+    <EmbeddedResource Include="../../src/assets/fonts/DejaVuSans.ttf" LogicalName="font.DejaVuSans.ttf" />
+    <EmbeddedResource Include="../../src/assets/fonts/DejaVuSans-Bold.ttf" LogicalName="font.DejaVuSans-Bold.ttf" />
+    <EmbeddedResource Include="../../src/assets/fonts/DejaVuSansMono.ttf" LogicalName="font.DejaVuSansMono.ttf" />
+  </ItemGroup>
+</Project>

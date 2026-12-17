@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# iSINAPSi | networKING - compilazione e test a ogni push e pull request; zip portable win-x64 come artefatto.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Dipendenze per i test (OpenSSH, pdftotext, iperf3)
+        run: sudo apt-get update && sudo apt-get install -y openssh-server poppler-utils iperf3 zip
+      - name: Test
+        run: SKIP_SSH_TESTS=1 ./test.sh
+      - name: Zip portable win-x64
+        run: SKIP_TESTS=1 WIN_ONLY=1 ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: networKING-portable-win-x64
+          path: release/

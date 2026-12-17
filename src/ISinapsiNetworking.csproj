@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET 10 = LTS attuale (supporto fino a novembre 2028). .NET 8 è fuori supporto dal 10/11/2026: vedi PROGETTO.md §2. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>ISinapsiNetworking</RootNamespace>
+    <AssemblyName>iSINAPSi-networKING</AssemblyName>
+    <ApplicationIcon>assets/app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <DebugType>none</DebugType>
+    <SatelliteResourceLanguages>it;en</SatelliteResourceLanguages>
+
+    <Version>0.1.0-alpha16.11-test</Version>
+    <FileVersion>0.1.0.16</FileVersion>
+    <AssemblyVersion>0.1.0.16</AssemblyVersion>
+    <InformationalVersion>0.1.0-alpha16.11-test</InformationalVersion>
+    <Product>iSINAPSi networKING</Product>
+    <AssemblyTitle>iSINAPSi networKING</AssemblyTitle>
+    <Company>iSINAPSi</Company>
+    <Description>iSINAPSi networKING - il coltellino svizzero per le reti - iSINAPSi developed by Manuele Cesarini overnext</Description>
+    <Copyright>© 2026 iSINAPSi - developed by Manuele Cesarini overnext</Copyright>
+  </PropertyGroup>
+
+  <!-- Pubblicazione: self-contained, file singolo (un solo eseguibile portable per piattaforma) -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <!-- alpha7 (t487u): trimmer in modalità "partial" (riduce solo gli assembly marcati trimmable, cioè il runtime .NET e parte di Avalonia)
+         con radici esplicite in TrimRoots.xml per gli assembly caricati via XAML/riflessione. Exe da ~54 MB a ~29 MB. Nessun packer. -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <StripSymbols>true</StripSymbols>
+  </PropertyGroup>
+
+
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.15" />
+    <!-- Stato delle schede da WMI/CIM (MSFT_NetAdapter) senza avviare PowerShell: System.Management, MIT, Microsoft. -->
+    <PackageReference Include="System.Management" Version="10.0.15" />
+    <!-- PDF: PDFsharp-MigraDoc 6.2.4 è l'ultima versione con licenza MIT. Dalla 6.5.0 la licenza è AGPL-3.0: versione bloccata con [6.2.4]. -->
+    <PackageReference Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
+    <!-- Dipendenza transitiva di PDFsharp (8.0.1) con avvisi di sicurezza GHSA-846f-f764-76mx / GHSA-2fmv-rv2c-59x7: si forza la 10.0.15 corretta (MIT). -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <TrimmerRootDescriptor Include="TrimRoots.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="UiTests" />
+    <InternalsVisibleTo Include="CavoProva" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../LICENSE" LogicalName="LICENZA.txt" />
+    <EmbeddedResource Include="../THIRD-PARTY-NOTICES.txt" LogicalName="TERZE-PARTI.txt" />
+    <EmbeddedResource Include="assets/logo.png" LogicalName="logo.png" />
+    <EmbeddedResource Include="assets/oui.tsv.gz" LogicalName="oui.tsv.gz" />
+    <EmbeddedResource Include="assets/fonts/DejaVuSans.ttf" LogicalName="font.DejaVuSans.ttf" />
+    <EmbeddedResource Include="assets/fonts/DejaVuSans-Bold.ttf" LogicalName="font.DejaVuSans-Bold.ttf" />
+    <EmbeddedResource Include="assets/fonts/DejaVuSansMono.ttf" LogicalName="font.DejaVuSansMono.ttf" />
+  </ItemGroup>
+
+</Project>

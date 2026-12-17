@@ -1,0 +1,85 @@
+iSINAPSi | networKING - Componenti di terze parti / Third-party components
+SPDX-License-Identifier del progetto: GPL-3.0-only (vedi LICENSE)
+
+Il codice di networKING è distribuito con licenza GPL-3.0 (file LICENSE). Il programma include i componenti elencati
+sotto, non modificati, ciascuno con la propria licenza, tutte compatibili con la GPL-3.0 (MIT, BSD-3-Clause, licenza dei
+caratteri Bitstream Vera). I testi completi delle licenze e delle note di terze parti (incluse quelle di .NET e di
+SkiaSharp/Skia) sono in packaging/LICENZE-TERZE-PARTI-COMPLETE.txt, distribuito nell'archivio portable.
+
+networKING is released under GPL-3.0 (LICENSE file). The program bundles the unmodified components listed below, each
+under its own GPL-3.0-compatible licence (MIT, BSD-3-Clause, Bitstream Vera font licence).
+
+COMPONENTI INCLUSI NELL'ESEGUIBILE (win-x64; nelle versioni macOS osx-x64/osx-arm64 gli stessi componenti con le
+librerie native per macOS: Avalonia.Native, SkiaSharp.NativeAssets.macOS, HarfBuzzSharp.NativeAssets.macOS, stesse licenze
+e titolari; Avalonia.Angle.Windows.Natives e System.Management sono usati solo su Windows)
+Componente                                   Versione              Licenza        Titolare
+.NET runtime (Microsoft.NETCore.App)         10.0.15               MIT            .NET Foundation and Contributors / Microsoft
+Avalonia (Base, Controls, Desktop, Win32,    12.2.0                MIT            The AvaloniaUI Project
+  Skia, HarfBuzz, Themes.Fluent, Markup...)
+Avalonia.Controls.DataGrid                   12.1.2                MIT            The AvaloniaUI Project
+Avalonia.Angle.Windows.Natives (ANGLE)       2.1.27548.20260419    BSD-3-Clause   The ANGLE Project Authors
+SkiaSharp + NativeAssets.Win32 (Skia)        3.119.4               MIT (+ BSD-3   Microsoft Corporation (Skia: Google Inc.)
+                                                                   per Skia e
+                                                                   altre, vedi note)
+HarfBuzzSharp + NativeAssets.Win32           8.3.1.3               MIT ("Old MIT" Microsoft Corporation (HarfBuzz: HarfBuzz authors)
+                                                                   per HarfBuzz)
+MicroCom.Runtime                             0.11.7                MIT            Nikita Tsukanov
+Tmds.DBus.Protocol (dipendenza Avalonia,     0.94.1                MIT            Tom Deseyn
+  usata solo su Linux)
+SSH.NET                                      2026.0.1              MIT            Renci e contributori SSH.NET
+BouncyCastle.Cryptography                    2.7.0                 MIT            Legion of the Bouncy Castle Inc.
+Microsoft.Extensions.Logging.Abstractions    8.0.3                 MIT            Microsoft Corporation
+Microsoft.Extensions.DependencyInjection.    8.0.2                 MIT            Microsoft Corporation
+  Abstractions
+System.IO.Ports                              10.0.15               MIT            Microsoft Corporation
+PDFsharp + MigraDoc (PDFsharp-MigraDoc)      6.2.4                 MIT            empira Software GmbH ("© 2026 empira")
+  - report PDF della scansione
+System.Security.Cryptography.Pkcs            10.0.15               MIT            Microsoft Corporation
+System.Management                            10.0.15               MIT            Microsoft Corporation
+  (letture WMI dello stato delle schede, alpha4: sostituisce le letture con PowerShell)
+System.CodeDom (dipendenza di                10.0.15               MIT            Microsoft Corporation
+  System.Management)
+
+CARATTERI INCLUSI (per i report PDF)
+DejaVu Sans, DejaVu Sans Bold, DejaVu Sans Mono (DejaVu fonts 2.37) - licenza Bitstream Vera Fonts (permissiva) per i
+glifi derivati da Bitstream Vera; le modifiche DejaVu sono di pubblico dominio. Testo completo della licenza in
+LICENZE-TERZE-PARTI-COMPLETE.txt. I caratteri sono incorporati (in sottoinsieme) nei PDF generati, come consentito.
+
+NOTA SULLA SCELTA DELLA LIBRERIA PDF (verificata il 27/11/2026 sui metadati NuGet)
+- PDFsharp / PDFsharp-MigraDoc 6.2.4 è l'ultima versione pubblicata con licenza MIT. Dalla 6.5.0 (e nelle anteprime 7.0)
+  la licenza è AGPL-3.0-only (o commerciale): il progetto blocca la versione esatta [6.2.4] per non passare per errore a
+  una versione AGPL. Non arriveranno aggiornamenti MIT successivi: per correzioni future valutare un'alternativa.
+- QuestPDF NON è usata: la licenza Community vale solo per persone fisiche, organizzazioni con fatturato annuo
+  lordo sotto 1.000.000 USD, enti non profit, istruzione e open source; esclusi enti pubblici e società quotate; sopra la
+  soglia serve una licenza commerciale a pagamento. Non è adatta a un software distribuito a clienti di ogni dimensione.
+
+DATI INCLUSI
+Registro IEEE MA-L (OUI, assegnazioni dei produttori) - https://standards-oui.ieee.org/oui/oui.csv - dati pubblici
+dell'IEEE Registration Authority, inclusi in forma ridotta (prefisso e nome) per riconoscere il produttore dal MAC.
+IEEE è un marchio di The Institute of Electrical and Electronics Engineers, Inc.
+
+PROGRAMMI ESTERNI NON INCLUSI / EXTERNAL PROGRAMS NOT BUNDLED
+- iperf3 (BSD-3-Clause, ESnet / LBNL): nessun codice né eseguibile di iperf3 è incluso. «Collaudo cavi/link» e «Qualità
+  rete» usano un client scritto da zero compatibile con il protocollo di rete di iperf3, verso un server «iperf3 -s»
+  installato dall'utente (router OpenWrt, Raspberry Pi, altro). Lo speed test LAN fra due host usa il protocollo NKLAN1.
+- Npcap, Wireshark: non inclusi; il programma può solo rilevarli e avviarli se presenti.
+- Strumenti di Windows (ncpa.cpl, cmd.exe, Windows PowerShell): componenti del sistema operativo, solo avviati.
+- Servizi usati solo su richiesta per lo speed test Internet: Cloudflare (speed.cloudflare.com) e server LibreSpeed
+  pubblici; nessun codice di terzi incluso, solo richieste HTTPS. Ookla Speedtest non è usato.
+
+STRUMENTI USATI SOLO PER I TEST (non distribuiti)
+- Avalonia.Headless 12.2.0 - MIT - test automatici dell'interfaccia senza schermo.
+
+TESTO DELLA LICENZA MIT (si applica ai componenti indicati come MIT, con il rispettivo titolare indicato sopra)
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
