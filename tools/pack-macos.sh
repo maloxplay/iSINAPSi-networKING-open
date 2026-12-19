@@ -46,19 +46,23 @@ cat > "$STAGE/LEGGIMI-macOS.txt" <<TXT
 iSINAPSi™ networKING™ ${VERSION} — versione portable per macOS ${ARCH}
 iSINAPSi · developed by Manuele Cesarini overnext
 
-Questa copia non è firmata né notarizzata. Al primo avvio macOS Gatekeeper può
-bloccare l'app con «impossibile aprirla perché proviene da uno sviluppatore non
-identificato».
+Questa copia non è firmata né notarizzata da Apple: al primo avvio macOS può
+bloccarla. Lo sblocco si fa una sola volta, con la password di accesso del Mac.
 
-Come aprirla la prima volta:
-1. Tenere premuto il tasto Control (o usare il tasto destro) sull'icona
-   «iSINAPSi networKING.app» e scegliere «Apri».
-2. Confermare «Apri» nella finestra di avviso.
-In alternativa, nel Terminale (solo su questa copia, dopo aver verificato
-l'impronta SHA-256 del file zip in SHA256SUMS-${VERSION}.txt):
+PRIMO AVVIO — Metodo A (consigliato)
+1. Tasto destro (o Control + clic) su «Primo-Avvio-macOS.command» → «Apri».
+2. Confermare «Apri» e inserire una volta la password del Mac.
+   Lo script rimuove la quarantena del download, applica una firma locale e
+   avvia l'app.
 
-  xattr -cr "iSINAPSi networKING.app"
-  open "iSINAPSi networKING.app"
+PRIMO AVVIO — Metodo B (se macOS Sequoia blocca anche il file .command)
+Aprire Terminale e incollare questa riga (zip estratto in Download):
+
+  cd ~/Downloads && APP=\$(find . -maxdepth 3 -iname "iSINAPSi*networKING.app" -type d | head -n 1) && sudo xattr -cr "\$APP" && codesign --force --deep --sign - "\$APP" && open "\$APP"
+
+Se compare ancora un avviso: Impostazioni di Sistema → Privacy e sicurezza →
+«Apri comunque». Prima dello sblocco è consigliato verificare l'impronta SHA-256
+del file zip in SHA256SUMS-${VERSION}.txt.
 
 I dati (sessioni, known_hosts, esportazioni, registri) vanno nella cartella
 «iSINAPSi-networKING-Dati» accanto all'app, come nella versione portable Windows.
@@ -81,6 +85,33 @@ l'approvazione specifica delle clausole ai sensi degli artt. 1341-1342 c.c.
 Include backend Wi-Fi nativo macOS (system_profiler / networksetup), Strumenti di sistema macOS e anteprima comandi networksetup.
 Con l'aiuto e la collaborazione di Simone Gubinelli.
 TXT
+cat > "$STAGE/Primo-Avvio-macOS.command" <<'CMD'
+#!/bin/bash
+# iSINAPSi | networKING — sblocco primo avvio macOS
+set -e
+DIR="$(cd "$(dirname "$0")" && pwd)"
+APP="$(find "$DIR" -maxdepth 1 -iname "iSINAPSi*networKING.app" -type d | head -n 1)"
+clear 2>/dev/null || true
+echo "=================================================="
+echo " iSINAPSi | networKING — Sblocco primo avvio macOS"
+echo "=================================================="
+echo
+if [ -z "$APP" ]; then
+  echo "App non trovata accanto a questo file. Estrarre lo zip completo e riprovare."
+  read -r -p "Premi Invio per chiudere..." _; exit 1
+fi
+echo "macOS chiederà UNA SOLA VOLTA la password di accesso del Mac per"
+echo "rimuovere la quarantena del download e applicare una firma locale."
+echo
+sudo xattr -cr "$APP"
+codesign --force --deep --sign - "$APP"
+open "$APP"
+echo
+echo "Fatto! D'ora in poi puoi aprire $(basename "$APP") direttamente con un doppio clic."
+echo
+read -r -p "Premi Invio per chiudere..." _
+CMD
+chmod +x "$STAGE/Primo-Avvio-macOS.command"
 rm -f "$ZIP"
 if command -v zip >/dev/null 2>&1; then
   (cd "$STAGE" && zip -q -9 -X -r -y "$ZIP" .)
