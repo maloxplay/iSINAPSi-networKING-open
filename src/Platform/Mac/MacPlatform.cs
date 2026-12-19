@@ -113,7 +113,7 @@ namespace ISinapsiNetworking.Platform.Mac
         // ---- schede: sola lettura. Le modifiche (networksetup) richiedono admin: disabilitate.
         bool INicConfigurator.IsAvailable => false;
         public string BackendName => "disabilitata su macOS in questa versione (networksetup richiede l'amministratore)";
-        public IReadOnlyList<string> Preview(string nic, NicProfile p) => new[] { "La configurazione delle schede su macOS richiede privilegi di amministratore (networksetup). In questa versione è disabilitata: le interfacce restano consultabili in sola lettura." };
+        public IReadOnlyList<string> Preview(string nic, NicProfile p) => p.BuildMacCommands(nic);
         public Task<(bool ok, string output)> ApplyAsync(string nic, NicProfile p) => Deny("Configurazione della scheda di rete");
         public Task<(bool ok, string output)> RenewDhcpAsync(string nic) => Deny("Rinnovo DHCP");
         public Task<string> FlushDnsAsync() => Task.FromResult("Svuota cache DNS su macOS richiede l'amministratore (dscacheutil / mDNSResponder). In questa versione è disabilitato.");
@@ -131,13 +131,46 @@ namespace ISinapsiNetworking.Platform.Mac
         public Task<(bool ok, string output)> PktmonVoipAsync(string etl) => Deny("Cattura VoIP (pktmon)");
         public Task<(bool ok, string output)> PktmonL2Async(string etl) => Deny("Cattura conflitti IP e VLAN (pktmon)");
         public Task<(bool ok, string output)> NetworkResetAsync() => Deny("Reset dello stack di rete");
-        public Task<(bool ok, string output)> WifiProfilesAsync() => Deny("Elenco dei profili Wi-Fi salvati");
+        public Task<(bool ok, string output)> WifiProfilesAsync() => Task.Run(() =>
+        {
+            var ports = ISinapsiNetworking.Net.MacWifiParser.ParseHardwarePorts(Run("/usr/sbin/networksetup", "-listallhardwareports"));
+            var dev = ports.FirstOrDefault()?.Device ?? "en0";
+            var outp = Run("/usr/sbin/networksetup", "-listpreferredwirelessnetworks", dev);
+            if (string.IsNullOrWhiteSpace(outp)) return (false, "Nessun profilo Wi-Fi letto da networksetup su " + dev + ".");
+            return (true, outp.Trim());
+        });
         public Task<string> SnapshotAsync() => Task.FromResult("");
         public Task<(bool ok, string output)> WriteHostsAsync(string content) => Deny("Modifica del file hosts");
         public Task<(bool ok, string output)> FirewallOpenAsync(int port) => Deny("Regola del firewall");
         public Task<(bool ok, string output)> FirewallCloseAsync() => Deny("Regola del firewall");
-        public bool OpenSystemTool(string exe, string arg) => false;
-        public string? OpenConsoleTool(string id, bool admin) => "disponibile solo su Windows";
+        public bool OpenSystemTool(string exe, string arg)
+        {
+            try
+            {
+                if (exe == "open" && !string.IsNullOrWhiteSpace(arg))
+                {
+                    if (arg.StartsWith("-a ", StringComparison.Ordinal)) Open("-a", arg.Substring(3).Trim());
+                    else Open(arg);
+                    return true;
+                }
+                return false;
+            }
+            catch { return false; }
+        }
+        public string? OpenConsoleTool(string id, bool admin)
+        {
+            try
+            {
+                switch (id)
+                {
+                    case "net-settings": Open("x-apple.systempreferences:com.apple.Network-Settings.extension"); return null;
+                    case "firewall": Open("x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Firewall"); return null;
+                    case "terminal": Open("-a", "Terminal"); return null;
+                    default: return "strumento non riconosciuto su macOS";
+                }
+            }
+            catch (Exception ex) { return ex.Message; }
+        }
 
         private static Task<(bool, string)> Deny(string what) =>
             Task.FromResult((false, what + " su macOS richiede privilegi di amministratore e in questa versione è disabilitata. Le interfacce e la tabella ARP si possono consultare in sola lettura."));

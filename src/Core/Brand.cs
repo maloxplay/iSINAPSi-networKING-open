@@ -9,7 +9,7 @@ namespace ISinapsiNetworking
         public const string Name = "iSINAPSi | networKING";
         public const string NameTm = "iSINAPSi | networKING";
         public const string Slug = "iSINAPSi-networKING";
-        public const string Version = "0.1.0-alpha16.18-gpl";
+        public const string Version = "0.1.0-alpha16.21-gpl";
         /// <summary>
         /// 16.10: ETICHETTA DEL CANALE, unico punto da cambiare. Vuota = nessuna etichetta (come ora); per esempio "beta" mostra
         /// «0.1.0-alpha16.18-gpl beta» nel titolo della finestra, nell'intestazione e in Informazioni. Non cambia nomi di exe, cartelle e ZIP.
@@ -22,6 +22,8 @@ namespace ISinapsiNetworking
         public const string Purpose = "networKING è un software per valutare le prestazioni, gestire la manutenzione, ottimizzare e aggiornare sistemi di rete a cablaggio strutturato, cablati e wireless.";
         /// <summary>16.18: origine territoriale della suite iSINAPSi.</summary>
         public const string Origin = "iSINAPSi | networKING fa parte dei primi software creati nel piccolo Comune di Sigillo (PG).";
+        /// <summary>16.21: collaborazione.</summary>
+        public const string Credits = "Con l'aiuto e la collaborazione di Simone Gubinelli.";
         /// <summary>Firma obbligatoria (regola di Manuele): sempre "iSINAPSi" + "developed by Manuele Cesarini overnext" (overnext minuscolo).</summary>
         public const string Signature = "iSINAPSi";
         /// <summary>Dicitura predefinita (interfaccia e file senza personalizzazione).</summary>

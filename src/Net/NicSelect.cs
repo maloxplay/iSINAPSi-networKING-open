@@ -184,5 +184,17 @@ namespace ISinapsiNetworking.Net
             }
             return best;
         }
-    }
+    
+        public static bool IsMacSystemInterface(string? name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return false;
+            var n = name.Trim().ToLowerInvariant();
+            return n.StartsWith("awdl") || n.StartsWith("llw") || n.StartsWith("anpi") || n.StartsWith("utun")
+                || n.StartsWith("ap") || n.StartsWith("bridge") || n.StartsWith("gif") || n.StartsWith("stf")
+                || n.StartsWith("xhc") || n.StartsWith("lo") || n.StartsWith("pflog") || n.StartsWith("pfr")
+                || n.StartsWith("iptap") || n.StartsWith("pktap") || n.StartsWith("feth") || n.StartsWith("vmenet");
+        }
+        public static int InterfacePriority(string name, string description) =>
+            IsMacSystemInterface(name) ? 3 : IsVirtualText(name, description) ? 2 : 0;
+}
 }

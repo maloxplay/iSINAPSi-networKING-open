@@ -29,14 +29,28 @@ namespace ISinapsiNetworking.Modules
         {
             _out = new TextBlock { Name = "strumenti-esito", TextWrapping = TextWrapping.Wrap, Foreground = Ui.TextDim, Margin = new Thickness(0, 6, 0, 0) };
             var panel = new StackPanel();
-            foreach (var t in NetCommands.ConsoleTools)
+            var isWin = OperatingSystem.IsWindows();
+            foreach (var t in NetCommands.ConsoleToolsForPlatform())
             {
-                var n = Ui.Btn(t.text, () => Open(t.id, t.text, false)); n.Name = "strumenti-" + t.id; n.MinWidth = 260;
-                var a = Ui.Btn(t.text + " (amministratore)", () => Open(t.id, t.text, true), true); a.Name = "strumenti-" + t.id + "-admin"; a.MinWidth = 320;
-                ToolTip.SetTip(n, "Apre senza privilegi di amministratore (come dal menu Start).");
-                ToolTip.SetTip(a, "Apre come amministratore con i privilegi già concessi all'avvio di networKING: nessuna nuova richiesta UAC.");
-                panel.Children.Add(Ui.Row(n, a));
+                var n = Ui.Btn(t.text, () => Open(t.id, t.text, false), !isWin); n.Name = "strumenti-" + t.id; n.MinWidth = 260;
+                if (isWin)
+                {
+                    var a = Ui.Btn(t.text + " (amministratore)", () => Open(t.id, t.text, true), true); a.Name = "strumenti-" + t.id + "-admin"; a.MinWidth = 320;
+                    ToolTip.SetTip(n, "Apre senza privilegi di amministratore (come dal menu Start).");
+                    ToolTip.SetTip(a, "Apre come amministratore con i privilegi già concessi all'avvio di networKING: nessuna nuova richiesta UAC.");
+                    panel.Children.Add(Ui.Row(n, a));
+                }
+                else
+                {
+                    ToolTip.SetTip(n, "Apre lo strumento nativo di sistema.");
+                    panel.Children.Add(Ui.Row(n));
+                }
             }
+            var intro = OperatingSystem.IsMacOS()
+                ? "Strumenti di sistema macOS usati più spesso in cantiere (Impostazioni di rete, Firewall e Terminale)."
+                : OperatingSystem.IsLinux()
+                ? "Strumenti di sistema Linux usati più spesso in cantiere (Impostazioni di rete, Terminale e Firewall)."
+                : "Strumenti di Windows usati più spesso in cantiere. «Amministratore» usa i privilegi già concessi all'avvio di networKING: nessuna nuova finestra UAC.";
             return new ScrollViewer
             {
                 Content = new StackPanel
@@ -45,7 +59,7 @@ namespace ISinapsiNetworking.Modules
                     Children =
                     {
                         Ui.Title("STRUMENTI"),
-                        Ui.Card(new StackPanel { Children = { Ui.Label("Strumenti di Windows usati più spesso in cantiere. «Amministratore» usa i privilegi già concessi all'avvio di networKING: nessuna nuova finestra UAC.", true), panel, _out } }),
+                        Ui.Card(new StackPanel { Children = { Ui.Label(intro, true), panel, _out } }),
                     }
                 }
             };

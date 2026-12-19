@@ -46,26 +46,62 @@ namespace ISinapsiNetworking.Core
         /// <summary>Pagina di Windows dove il proprietario vede la chiave Wi-Fi: l'app non la legge.</summary>
         public const string WifiSettingsUri = "ms-settings:network-wifisettings";
 
-        /// <summary>Collegamenti rapidi: (testo, eseguibile di System32, argomento).</summary>
+        /// <summary>Collegamenti rapidi Windows: (testo pulito, eseguibile di System32, argomento).</summary>
         public static readonly (string text, string exe, string arg)[] Shortcuts =
         {
-            ("Connessioni di rete (ncpa.cpl)", "control.exe", "ncpa.cpl"),
-            ("Windows Defender Firewall (firewall.cpl)", "control.exe", "firewall.cpl"),
-            ("Firewall: impostazioni avanzate (wf.msc)", "mmc.exe", "wf.msc"),
+            ("Connessioni di rete", "control.exe", "ncpa.cpl"),
+            ("Windows Defender Firewall", "control.exe", "firewall.cpl"),
+            ("Firewall: impostazioni avanzate", "mmc.exe", "wf.msc"),
             ("Centro connessioni di rete", "control.exe", "/name Microsoft.NetworkAndSharingCenter"),
         };
 
-        /// <summary>
-        /// alpha16 · sezione STRUMENTI: elenco chiuso (id, testo, eseguibile relativo a System32, argomenti). «Normale» = senza
-        /// privilegi (avviato tramite explorer.exe, che lo apre con l'utente del desktop); «amministratore» = con i privilegi già
-        /// ottenuti all'avvio di networKING (manifest requireAdministrator: nessun UAC in più).
-        /// </summary>
+        /// <summary>16.21 · Collegamenti rapidi macOS.</summary>
+        public static readonly (string text, string exe, string arg)[] MacShortcuts =
+        {
+            ("Impostazioni di rete", "open", "x-apple.systempreferences:com.apple.Network-Settings.extension"),
+            ("Firewall macOS", "open", "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Firewall"),
+            ("Impostazioni Wi-Fi", "open", "x-apple.systempreferences:com.apple.wifi-settings-extension"),
+        };
+
+        /// <summary>16.21 · Collegamenti rapidi Linux.</summary>
+        public static readonly (string text, string exe, string arg)[] LinuxShortcuts =
+        {
+            ("Impostazioni di rete", "linux-net", ""),
+            ("Stato firewall", "linux-fw", ""),
+        };
+
+        public static (string text, string exe, string arg)[] ShortcutsForPlatform() =>
+            OperatingSystem.IsMacOS() ? MacShortcuts : OperatingSystem.IsLinux() ? LinuxShortcuts : Shortcuts;
+
+        public const string MacWifiSettingsUri = "x-apple.systempreferences:com.apple.wifi-settings-extension";
+        public static string WifiSettingsUriForPlatform() => OperatingSystem.IsMacOS() ? MacWifiSettingsUri : WifiSettingsUri;
+
+        /// <summary>alpha16 · sezione STRUMENTI Windows.</summary>
         public static readonly (string id, string text, string exe, string args)[] ConsoleTools =
         {
-            ("ncpa", "Connessioni di rete (ncpa.cpl)", "control.exe", "ncpa.cpl"),
+            ("ncpa", "Connessioni di rete", "control.exe", "ncpa.cpl"),
             ("cmd", "Prompt dei comandi", "cmd.exe", ""),
             ("powershell", "Windows PowerShell", @"WindowsPowerShell\v1.0\powershell.exe", ""),
         };
+
+        /// <summary>16.21 · sezione STRUMENTI macOS.</summary>
+        public static readonly (string id, string text, string exe, string args)[] MacConsoleTools =
+        {
+            ("net-settings", "Impostazioni di rete", "open", "x-apple.systempreferences:com.apple.Network-Settings.extension"),
+            ("firewall", "Firewall macOS", "open", "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Firewall"),
+            ("terminal", "Terminale", "open", "-a Terminal"),
+        };
+
+        /// <summary>16.21 · sezione STRUMENTI Linux.</summary>
+        public static readonly (string id, string text, string exe, string args)[] LinuxConsoleTools =
+        {
+            ("net-settings", "Impostazioni di rete", "linux-net", ""),
+            ("terminal", "Terminale", "linux-term", ""),
+            ("firewall", "Stato firewall", "linux-fw", ""),
+        };
+
+        public static (string id, string text, string exe, string args)[] ConsoleToolsForPlatform() =>
+            OperatingSystem.IsMacOS() ? MacConsoleTools : OperatingSystem.IsLinux() ? LinuxConsoleTools : ConsoleTools;
         /// <summary>Cartella «Connessioni di rete» per explorer.exe (CLSID della shell), usata per aprirla senza privilegi.</summary>
         public const string NetworkConnectionsShell = "shell:::{7007ACC7-3202-11D1-AAD2-00805FC1270E}";
 

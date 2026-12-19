@@ -70,10 +70,10 @@ namespace ISinapsiNetworking.Modules
             _idx = new WrapPanel { Name = "qr-indici", Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 6) };
             _verdict = new TextBlock { Name = "qr-verdetto", TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Justify, Foreground = Ui.Text, FontSize = Ui.Fs(14), Margin = new Thickness(0, 2, 0, 4) };
             _idxNotes = new TextBlock { Name = "qr-indici-dettaglio", TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Justify, Foreground = Ui.TextDim, Margin = new Thickness(0, 2, 0, 2) };
-            _legPick = Ui.Combo(380, Array.Empty<object>()); _legPick.Name = "qr-tratta";
+            _legPick = Ui.Combo(380, Array.Empty<object>()); _legPick.Name = "qr-tratta"; _legPick.Width = double.NaN; _legPick.MinWidth = 200; _legPick.MaxWidth = 420;
             _legPick.SelectionChanged += (_, _) => DrawCharts();
-            _timeline = new ResponsiveChart { Name = "qr-linea-temporale", HeightRatio = 0.34, ViewportCap = 0.36, MinChartHeight = 240, MaxChartHeight = 420, Margin = new Thickness(0, 4, 0, 6) };
-            _wifi = new ResponsiveChart { Name = "qr-grafico-wifi", HeightRatio = 0.17, ViewportCap = 0.2, MinChartHeight = 140, MaxChartHeight = 220, IsVisible = false };
+            _timeline = new ResponsiveChart { Name = "qr-linea-temporale", HeightRatio = 0.32, ViewportCap = 0.34, MinChartHeight = 180, MaxChartHeight = 420, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 4, 0, 6) };
+            _wifi = new ResponsiveChart { Name = "qr-grafico-wifi", HeightRatio = 0.17, ViewportCap = 0.2, MinChartHeight = 120, MaxChartHeight = 220, HorizontalAlignment = HorizontalAlignment.Stretch, IsVisible = false };
             _summary = new TextBlock { Name = "qr-riepilogo", TextWrapping = TextWrapping.Wrap, Foreground = Ui.Text, Margin = new Thickness(0, 2, 0, 4) };
             _diag = new TextBlock { Name = "qr-diagnosi", TextWrapping = TextWrapping.Wrap, Foreground = Ui.Text, Margin = new Thickness(0, 4, 0, 4) };
             _hist = new TextBlock { Name = "qr-storico", TextWrapping = TextWrapping.Wrap, Foreground = Ui.Text, FontFamily = Ui.Mono, FontSize = Ui.Fs(12) };
@@ -81,7 +81,7 @@ namespace ISinapsiNetworking.Modules
             _timeline.SetRenderer((w, h, sc) => Last != null && SelectedLeg() is { } l ? QualityCharts.Timeline(Last, l, w, h, sc) : QualityCharts.Timeline(new QualityRun(), new QualityLeg { Title = "Linea temporale", Target = "avviare il test" }, w, h, sc));
             _wifi.SetRenderer((w, h, sc) => QualityCharts.Wifi(Last ?? new QualityRun(), w, h, sc));
             ShowHistory();
-            return new ScrollViewer { Name = "qr-scorrimento", Content = new StackPanel
+            return new ScrollViewer { Name = "qr-scorrimento", HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = new StackPanel
             {
                 Margin = new Thickness(0, 8, 0, 0),
                 Children =
@@ -255,13 +255,16 @@ namespace ISinapsiNetworking.Modules
             Avalonia.Controls.Shapes.Ellipse Lamp(string name, string hex, bool on) => new Avalonia.Controls.Shapes.Ellipse { Name = name, Width = 30, Height = 30, Margin = new Thickness(0, 0, 8, 0), Fill = new SolidColorBrush(Color.Parse(hex)), Opacity = on ? 1 : 0.18, Stroke = new SolidColorBrush(Color.Parse("#07080d")), StrokeThickness = 2 };
             var col = new SolidColorBrush(Color.Parse(t.Hex));
             _semaforo.Background = new SolidColorBrush(Color.Parse("#07080d")); _semaforo.BorderBrush = col; _semaforo.BorderThickness = new Thickness(2); _semaforo.CornerRadius = new CornerRadius(8); _semaforo.Padding = new Thickness(14, 10); _semaforo.Margin = new Thickness(0, 4, 0, 8);
-            _semaforo.Child = new StackPanel { Orientation = Orientation.Horizontal, Children = {
-                new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = {
-                    Lamp("qr-semaforo-rosso", "#EF4444", t.Color == "rosso"), Lamp("qr-semaforo-arancio", "#F59E0B", t.Color == "arancio"), Lamp("qr-semaforo-verde", "#B0FF00", t.Color == "verde") } },
-                new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = {
-                    new TextBlock { Name = "qr-semaforo-testo", Text = t.Text, Foreground = col, FontSize = Ui.Fs(22), FontWeight = FontWeight.Bold },
-                    new TextBlock { Name = "qr-semaforo-medio", Text = "valore medio " + t.MeanText + "/100" + "", Foreground = Ui.Text, FontSize = Ui.Fs(15), FontWeight = FontWeight.SemiBold },
-                    new TextBlock { Text = t.Reason, Foreground = Ui.TextDim, FontSize = Ui.Fs(12), TextWrapping = TextWrapping.Wrap, MaxWidth = 900 } } } } };
+            var lamps = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = {
+                Lamp("qr-semaforo-rosso", "#EF4444", t.Color == "rosso"), Lamp("qr-semaforo-arancio", "#F59E0B", t.Color == "arancio"), Lamp("qr-semaforo-verde", "#B0FF00", t.Color == "verde") } };
+            var texts = new StackPanel { Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Children = {
+                new TextBlock { Name = "qr-semaforo-testo", Text = t.Text, Foreground = col, FontSize = Ui.Fs(22), FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Name = "qr-semaforo-medio", Text = "valore medio " + t.MeanText + "/100", Foreground = Ui.Text, FontSize = Ui.Fs(15), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = t.Reason, Foreground = Ui.TextDim, FontSize = Ui.Fs(12), TextWrapping = TextWrapping.Wrap } } };
+            var semGrid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+            Grid.SetColumn(lamps, 0); Grid.SetColumn(texts, 1);
+            semGrid.Children.Add(lamps); semGrid.Children.Add(texts);
+            _semaforo.Child = semGrid;
         }
 
         private void DrawCharts() { _timeline.SetRenderer((w, h, sc) => Last != null && SelectedLeg() is { } l ? QualityCharts.Timeline(Last, l, w, h, sc) : QualityCharts.Timeline(new QualityRun(), new QualityLeg { Title = "Linea temporale", Target = "avviare il test" }, w, h, sc)); if (_wifi.IsVisible) _wifi.SetRenderer((w, h, sc) => QualityCharts.Wifi(Last ?? new QualityRun(), w, h, sc)); }

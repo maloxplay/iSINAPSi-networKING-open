@@ -689,6 +689,17 @@ namespace ISinapsiNetworking.Net
             foreach (var g in d.Groups) if (GroupBox(d, g, view) is { } x) { l = Math.Min(l, x.l - 6); t = Math.Min(t, x.t - 6); r = Math.Max(r, x.r + 6); b = Math.Max(b, x.b + 6); }
             return (l, t, r, b);
         }
+        /// <summary>16.21 · Calcolo puro di zoom e pan per centrare perfettamente il bounding box nella viewport reale.</summary>
+        public static (double zoom, double panX, double panY) ComputeFit(double viewW, double viewH, (double l, double t, double r, double b) b, double pad = 20)
+        {
+            double bw = Math.Max(1, b.r - b.l), bh = Math.Max(1, b.b - b.t);
+            double availW = Math.Max(1, viewW - 2 * pad), availH = Math.Max(1, viewH - 2 * pad);
+            double zoom = Math.Clamp(Math.Min(availW / bw, availH / bh), 0.2, 1.6);
+            double panX = (viewW - bw * zoom) / 2.0 - b.l * zoom;
+            double panY = (viewH - bh * zoom) / 2.0 - b.t * zoom;
+            return (zoom, panX, panY);
+        }
+
         /// <summary>Distanza minima fra due nodi (controllo «niente sovrapposizioni» del layout).</summary>
         public static double MinDistance(NetMapDoc d)
         {

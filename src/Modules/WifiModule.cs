@@ -93,7 +93,12 @@ namespace ISinapsiNetworking.Modules
                 try { _src = new Platform.Windows.WlanSource(m => _ctx.Oui.Lookup(m)); }
                 catch (Exception ex) { _srcError = "Wi-Fi non disponibile: " + ex.Message; }
             }
-            else _srcError = "Il rilievo Wi-Fi usa la Native Wifi API di Windows: su questo sistema puoi provare l'interfaccia con «Dati di esempio».";
+            else if (OperatingSystem.IsMacOS())
+            {
+                try { _src = new Platform.Mac.MacWifiSource(m => _ctx.Oui.Lookup(m)); }
+                catch (Exception ex) { _srcError = "Wi-Fi macOS non disponibile: " + ex.Message; }
+            }
+            else _srcError = "Il rilievo Wi-Fi nativo è disponibile su Windows e macOS: su questo sistema puoi provare l'interfaccia con «Dati di esempio».";
 #endif
         }
 

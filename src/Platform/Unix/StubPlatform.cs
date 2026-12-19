@@ -33,15 +33,44 @@ namespace ISinapsiNetworking.Platform.Unix
         public Task<(bool ok, string output)> PktmonVoipAsync(string etl) => Na("Cattura VoIP (pktmon)");
         public Task<(bool ok, string output)> PktmonL2Async(string etl) => Na("Cattura conflitti IP e VLAN (pktmon)");
         public Task<(bool ok, string output)> NetworkResetAsync() => Na("Reset dello stack di rete");
-        public Task<(bool ok, string output)> WifiProfilesAsync() => Na("Profili Wi-Fi");
+        public Task<(bool ok, string output)> WifiProfilesAsync() => Task.Run(() =>
+        {
+            var o = RunUnix("nmcli", "-t", "-f", "NAME,TYPE", "connection", "show");
+            if (string.IsNullOrWhiteSpace(o)) return (false, "nmcli non disponibile o nessun profilo Wi-Fi salvato.");
+            var wifi = System.Linq.Enumerable.ToList(System.Linq.Enumerable.Where(o.Split('\n'), l => l.Contains("802-11-wireless", StringComparison.OrdinalIgnoreCase)));
+            return (true, wifi.Count > 0 ? string.Join("\n", System.Linq.Enumerable.Select(wifi, l => l.Split(':')[0])) : "Nessun profilo Wi-Fi salvato in NetworkManager.");
+        });
         public Task<string> SnapshotAsync() => Task.FromResult("");
         public string HostsPath => "/etc/hosts";
         public string ReadHosts() { try { return System.IO.File.ReadAllText(HostsPath); } catch { return ""; } }
         public Task<(bool ok, string output)> WriteHostsAsync(string content) => Na("Modifica del file hosts");
         public Task<(bool ok, string output)> FirewallOpenAsync(int port) => Na("Regola del firewall");
         public Task<(bool ok, string output)> FirewallCloseAsync() => Na("Regola del firewall");
-        public bool OpenSystemTool(string exe, string arg) => false;
-        public string? OpenConsoleTool(string id, bool admin) => "disponibile solo su Windows";
+        public bool OpenSystemTool(string exe, string arg)
+        {
+            try
+            {
+                if (exe == "linux-net") return TryStart("nm-connection-editor") || TryStart("gnome-control-center", "network");
+                if (exe == "linux-fw") return TryStart("gufw") || TryStart("x-terminal-emulator", "-e", "sh -c 'ufw status || nft list ruleset; read _'");
+                return false;
+            }
+            catch { return false; }
+        }
+        public string? OpenConsoleTool(string id, bool admin)
+        {
+            if (id == "net-settings") return OpenSystemTool("linux-net", "") ? null : "nessun pannello di rete grafico trovato (nm-connection-editor / gnome-control-center)";
+            if (id == "firewall") return OpenSystemTool("linux-fw", "") ? null : "nessun pannello firewall grafico trovato (gufw)";
+            if (id == "terminal") return (TryStart("x-terminal-emulator") || TryStart("gnome-terminal") || TryStart("konsole") || TryStart("xterm")) ? null : "nessun emulatore di terminale trovato";
+            return "strumento non disponibile su " + Name;
+        }
+        private static bool TryStart(string file, params string[] args)
+        {
+            try { var psi = new ProcessStartInfo(file) { UseShellExecute = false }; foreach (var a in args) psi.ArgumentList.Add(a); return Process.Start(psi) != null; } catch { return false; }
+        }
+        private static string? RunUnix(string file, params string[] args)
+        {
+            try { var psi = new ProcessStartInfo(file) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true }; foreach (var a in args) psi.ArgumentList.Add(a); using var p = Process.Start(psi); if (p == null) return null; var o = p.StandardOutput.ReadToEnd(); p.WaitForExit(3000); return o; } catch { return null; }
+        }
         public IReadOnlyList<(string port, string description)> List() => System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(System.IO.Ports.SerialPort.GetPortNames(), p => (p, "")));
 
         bool ICredentialStore.IsAvailable => false;
@@ -55,7 +84,7 @@ namespace ISinapsiNetworking.Platform.Unix
         public Task<bool?> GetIpv6EnabledAsync(string nic) => Task.FromResult<bool?>(null);
         public Task<List<Core.NicAdapterState>?> GetAdapterStatesAsync() => Task.FromResult<List<Core.NicAdapterState>?>(null);
         public Task<(bool ok, string output)> SetAdminStateAsync(string nic, bool enable) => Task.FromResult((false, "Non disponibile su questo sistema in questa versione."));
-        public IReadOnlyList<string> Preview(string nic, NicProfile p) => new[] { "(configurazione schede non ancora disponibile su " + Name + ")" };
+        public IReadOnlyList<string> Preview(string nic, NicProfile p) => p.BuildLinuxCommands(nic);
         public Task<(bool ok, string output)> ApplyAsync(string nic, NicProfile p) => Task.FromResult((false, new NotAvailableException("Configurazione schede", Name).Message));
         public Task<(bool ok, string output)> RenewDhcpAsync(string nic) => Task.FromResult((false, new NotAvailableException("Rinnovo DHCP", Name).Message));
         public Task<string> FlushDnsAsync() => Task.FromResult(new NotAvailableException("Svuota cache DNS", Name).Message);

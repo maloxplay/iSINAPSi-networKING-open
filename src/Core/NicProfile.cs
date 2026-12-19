@@ -151,6 +151,66 @@ namespace ISinapsiNetworking.Core
         /// Comandi netsh documentati da Microsoft ("Netsh interface ipv4" su Microsoft Learn) che applicano il profilo alla scheda.
         /// </summary>
         /// <summary>Quota un testo per una stringa PowerShell tra apici singoli.</summary>
+        /// <summary>16.21 · Comandi macOS nativi (networksetup).</summary>
+        public List<string> BuildMacCommands(string serviceName)
+        {
+            if (!IsSafeInterfaceName(serviceName)) throw new ArgumentException("Nome della scheda non utilizzabile in sicurezza.");
+            FixNulls();
+            if (NeedsNormalize) { var c0 = Normalized(); if (!c0.NeedsNormalize) return c0.BuildMacCommands(serviceName); }
+            var errors = Validate();
+            if (errors.Count > 0) throw new InvalidOperationException(string.Join(" ", errors));
+            var svc = $"\"{serviceName}\"";
+            var c = new List<string>();
+            if (Dhcp) c.Add($"networksetup -setdhcp {svc}");
+            else
+            {
+                var gw = Gateway.Trim();
+                c.Add(gw.Length > 0 ? $"networksetup -setmanual {svc} {Address.Trim()} {Mask.Trim()} {gw}" : $"networksetup -setmanual {svc} {Address.Trim()} {Mask.Trim()}");
+            }
+            if (DnsDhcp || Dns1.Trim().Length == 0) c.Add($"networksetup -setdnsservers {svc} \"Empty\"");
+            else
+            {
+                var d2 = Dns2.Trim();
+                c.Add(d2.Length > 0 ? $"networksetup -setdnsservers {svc} {Dns1.Trim()} {d2}" : $"networksetup -setdnsservers {svc} {Dns1.Trim()}");
+            }
+            if (Mtu > 0) c.Add($"networksetup -setMTU {svc} {Mtu}");
+            return c;
+        }
+
+        /// <summary>16.21 · Comandi Linux nativi (nmcli / ip).</summary>
+        public List<string> BuildLinuxCommands(string nic)
+        {
+            if (!IsSafeInterfaceName(nic)) throw new ArgumentException("Nome della scheda non utilizzabile in sicurezza.");
+            FixNulls();
+            if (NeedsNormalize) { var c0 = Normalized(); if (!c0.NeedsNormalize) return c0.BuildLinuxCommands(nic); }
+            var errors = Validate();
+            if (errors.Count > 0) throw new InvalidOperationException(string.Join(" ", errors));
+            var q = $"\"{nic}\"";
+            var c = new List<string>();
+            if (Dhcp) c.Add($"nmcli connection modify {q} ipv4.method auto");
+            else
+            {
+                int pref = TryParseMask(Mask.Trim(), out var pm) ? pm : 24;
+                var gw = Gateway.Trim();
+                c.Add(gw.Length > 0 ? $"nmcli connection modify {q} ipv4.method manual ipv4.addresses {Address.Trim()}/{pref} ipv4.gateway {gw}" : $"nmcli connection modify {q} ipv4.method manual ipv4.addresses {Address.Trim()}/{pref}");
+            }
+            if (DnsDhcp) c.Add($"nmcli connection modify {q} ipv4.ignore-auto-dns no ipv4.dns \"\"");
+            else if (Dns1.Trim().Length == 0) c.Add($"nmcli connection modify {q} ipv4.ignore-auto-dns yes ipv4.dns \"\"");
+            else
+            {
+                var dns = Dns2.Trim().Length > 0 ? $"{Dns1.Trim()} {Dns2.Trim()}" : Dns1.Trim();
+                c.Add($"nmcli connection modify {q} ipv4.ignore-auto-dns yes ipv4.dns \"{dns}\"");
+            }
+            if (Mtu > 0) c.Add($"ip link set dev {q} mtu {Mtu}");
+            c.Add($"nmcli connection up {q}");
+            return c;
+        }
+
+        public List<string> BuildPlatformCommands(string nic) =>
+            OperatingSystem.IsMacOS() ? BuildMacCommands(nic)
+            : OperatingSystem.IsLinux() ? BuildLinuxCommands(nic)
+            : BuildNetshCommands(nic);
+
         public static string PsQuote(string s) => "'" + s.Replace("'", "''") + "'";
         public const string PsPrefix = "powershell -NoProfile -NonInteractive -Command ";
 

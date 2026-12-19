@@ -2814,6 +2814,7 @@ if (Environment.GetEnvironmentVariable("GAUGEDUMP") is string gdump && gdump.Len
 { var (t14o, t14f) = Cctv1614.Run(); ok += t14o; fail += t14f; }
 { var (t15o, t15f) = Cctv1615.Run(); ok += t15o; fail += t15f; }
 { var (t16o, t16f) = Scan1616.Run(); ok += t16o; fail += t16f; }
+{ var (t21o, t21f) = Alpha1621.Run(); ok += t21o; fail += t21f; }
 Console.WriteLine($"OK {ok}, FALLITI {fail}");
 return fail == 0 ? 0 : 1;
 

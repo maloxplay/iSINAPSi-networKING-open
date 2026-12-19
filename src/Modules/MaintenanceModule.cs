@@ -75,7 +75,7 @@ namespace ISinapsiNetworking.Modules
                     Ui.Card(new StackPanel { Children = {
                         Ui.Label("FILE HOSTS E COLLEGAMENTI", true),
                         Ui.Row(new Control[] { B("Modifica file hosts…", "mt-hosts", EditHosts, "Editor con controllo delle righe, copia di sicurezza datata accanto al file e svuotamento della cache DNS (UAC)") }
-                            .Concat(NetCommands.Shortcuts.Select(sc => (Control)B(sc.text, "mt-link-" + sc.arg.Replace(".", "").Replace("/", "").Replace(" ", ""), () => { Open(sc.exe, sc.arg); return Task.CompletedTask; }, sc.exe + " " + sc.arg, tracked: false))).ToArray()),
+                            .Concat(NetCommands.ShortcutsForPlatform().Select(sc => (Control)B(sc.text, "mt-link-" + (sc.arg.Length > 0 ? sc.arg : sc.exe).Replace(".", "").Replace("/", "").Replace(" ", "").Replace(":", "").Replace("?", ""), () => { Open(sc.exe, sc.arg); return Task.CompletedTask; }, sc.text, tracked: false))).ToArray()),
                     } }),
                     Ui.Label("Ultima operazione (avanzamento, durata ed esportazione del suo registro)", true),
                     _op,
@@ -172,10 +172,18 @@ namespace ISinapsiNetworking.Modules
         private Task WifiPassword()
         {
             Header("Password Wi-Fi");
-            Log("L'app non legge le chiavi Wi-Fi. Si apre la pagina di Windows dove il proprietario può vederla:");
-            Log("Windows 11: Impostazioni › Rete e Internet › Wi-Fi › Gestisci reti note › (rete) › «Visualizza la chiave di sicurezza Wi-Fi».");
-            Log("Windows 10: Centro connessioni di rete › (rete Wi-Fi) › Proprietà wireless › Sicurezza › «Mostra caratteri».");
-            _ctx.Os.Launcher.OpenUrl(NetCommands.WifiSettingsUri);
+            Log("L'app non legge le chiavi Wi-Fi: apre le impostazioni di sistema dove solo il proprietario può visualizzarle.");
+            if (OperatingSystem.IsMacOS())
+                Log("macOS: Impostazioni di Sistema › Wi-Fi › «…» accanto alla rete › Copia password (richiede Touch ID o password del Mac).");
+            else if (OperatingSystem.IsLinux())
+                Log("Linux: Impostazioni di rete / nm-connection-editor › scheda Sicurezza Wi-Fi › Mostra password.");
+            else
+            {
+                Log("Windows 11: Impostazioni › Rete e Internet › Wi-Fi › Gestisci reti note › (rete) › «Visualizza la chiave di sicurezza Wi-Fi».");
+                Log("Windows 10: Centro connessioni di rete › (rete Wi-Fi) › Proprietà wireless › Sicurezza › «Mostra caratteri».");
+            }
+            if (OperatingSystem.IsLinux()) _ctx.Os.Maintenance.OpenSystemTool("linux-net", "");
+            else _ctx.Os.Launcher.OpenUrl(NetCommands.WifiSettingsUriForPlatform());
             return Task.CompletedTask;
         }
 

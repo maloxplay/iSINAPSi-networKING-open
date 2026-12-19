@@ -20,7 +20,7 @@ if [ "${SKIP_TESTS:-0}" != 1 ]; then
 fi
 
 echo "== restore per le piattaforme selezionate"
-RIDS="win-x64 linux-x64 osx-x64 osx-arm64"
+RIDS="win-x64 win-arm64 linux-x64 osx-x64 osx-arm64"
 [ "${WIN_LINUX_ONLY:-0}" = 1 ] && RIDS="win-x64 linux-x64"
 [ "${WIN_ONLY:-0}" = 1 ] && RIDS="win-x64"
 for rid in $RIDS; do "$DOTNET" restore src/ISinapsiNetworking.csproj -r "$rid" >/dev/null; done
@@ -30,17 +30,41 @@ python3 tools/genera_icone.py
 tools/genera_licenze_complete.sh
 
 rm -rf publish "$REL" src/bin src/obj/Release && mkdir -p "$REL"
-Z="zip -q -9 -X -r"
+mkzip() {
+  local dir="$1" name="$2" out="$3"
+  if command -v zip >/dev/null 2>&1; then
+    (cd "$dir" && zip -q -9 -X -r "$out" "$name")
+  else
+    python3 - "$dir" "$name" "$out" <<'PY'
+import os, sys, zipfile
+base, sub, out = sys.argv[1], sys.argv[2], sys.argv[3]
+root_dir = os.path.join(base, sub)
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+    for root, dirs, files in os.walk(root_dir):
+        dirs.sort(); files.sort()
+        for f in files:
+            full = os.path.join(root, f)
+            rel = os.path.relpath(full, base)
+            st = os.lstat(full)
+            zi = zipfile.ZipInfo(rel)
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.create_system = 3
+            zi.external_attr = (st.st_mode & 0xFFFF) << 16
+            with open(full, "rb") as fp:
+                zf.writestr(zi, fp.read())
+PY
+  fi
+}
 
 for rid in $RIDS; do
-  if [ "$rid" = "win-x64" ]; then
-    echo "== publish win-x64"
-    "$DOTNET" publish src/ISinapsiNetworking.csproj -c Release -r win-x64 -o publish/win-x64 -p:DebugType=none
-    rm -f publish/win-x64/*.pdb publish/win-x64/*.dbg
-    test -f publish/win-x64/iSINAPSi-networKING.exe
-    T=$(mktemp -d); W="iSINAPSi-networKING-Portable-$VERSION-win-x64"; mkdir -p "$T/$W"
-    cp publish/win-x64/iSINAPSi-networKING.exe LICENSE TRADEMARKS.md THIRD-PARTY-NOTICES.txt packaging/LICENZE-TERZE-PARTI-COMPLETE.txt packaging/LEGGIMI.txt "$T/$W/"
-    (cd "$T" && $Z "$OLDPWD/$REL/$W.zip" "$W"); rm -rf "$T"
+  if [ "$rid" = "win-x64" ] || [ "$rid" = "win-arm64" ]; then
+    echo "== publish $rid"
+    "$DOTNET" publish src/ISinapsiNetworking.csproj -c Release -r "$rid" -o "publish/$rid" -p:DebugType=none
+    rm -f "publish/$rid"/*.pdb "publish/$rid"/*.dbg
+    test -f "publish/$rid/iSINAPSi-networKING.exe"
+    T=$(mktemp -d); W="iSINAPSi-networKING-Portable-$VERSION-$rid"; mkdir -p "$T/$W"
+    cp "publish/$rid/iSINAPSi-networKING.exe" LICENSE TRADEMARKS.md THIRD-PARTY-NOTICES.txt packaging/LICENZE-TERZE-PARTI-COMPLETE.txt packaging/LEGGIMI.txt "$T/$W/"
+    mkzip "$T" "$W" "$PWD/$REL/$W.zip"; rm -rf "$T"
   elif [ "$rid" = "linux-x64" ]; then
     echo "== publish linux-x64 (portable tar.gz)"
     "$DOTNET" publish src/ISinapsiNetworking.csproj -c Release -r linux-x64 -o publish/linux-x64 -p:DebugType=none

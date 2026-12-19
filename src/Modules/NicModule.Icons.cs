@@ -41,10 +41,13 @@ namespace ISinapsiNetworking.Modules
         private Control BuildTiles()
         {
             Tiles = new WrapPanel { Name = "nic-icone", Margin = new Thickness(0, 4, 0, 8) };
-            BigIcons = Ui.Check("Icone grandi (come Connessioni di rete di Windows)", true); BigIcons.Name = "nic-icone-grandi";
+            BigIcons = Ui.Check("Icone grandi", true); BigIcons.Name = "nic-icone-grandi";
             BigIcons.IsCheckedChanged += (o, e) => Tiles.IsVisible = BigIcons.IsChecked == true;
+            _showSysIfaces = Ui.Check("Mostra interfacce di sistema", false); _showSysIfaces.Name = "nic-mostra-sistema";
+            _showSysIfaces.IsVisible = OperatingSystem.IsMacOS();
+            _showSysIfaces.IsCheckedChanged += (o, e) => _ = ReloadAsync(false);
             _rows.CollectionChanged += (o, e) => RebuildTiles();
-            return new StackPanel { Children = { BigIcons, Tiles } };
+            return new StackPanel { Children = { Ui.Row(BigIcons, _showSysIfaces), Tiles } };
         }
 
         internal void RebuildTiles()
@@ -97,7 +100,7 @@ namespace ISinapsiNetworking.Modules
         }
         private Button IpPropsBtn()
         {
-            var b = Ui.Btn("Proprietà IPv4 (stile Windows)…", () => { if (Selected is NicRow r && !NicState.IsReadOnly(r.State)) _ = ShowIpv4Dialog(r); }, true); b.Name = "nic-proprieta-ipv4";
+            var b = Ui.Btn("Proprietà IPv4…", () => { if (Selected is NicRow r && !NicState.IsReadOnly(r.State)) _ = ShowIpv4Dialog(r); }, true); b.Name = "nic-proprieta-ipv4";
             ToolTip.SetTip(b, "Finestra come «Proprietà - Protocollo Internet versione 4» di Windows: IP automatico o manuale, subnet mask, gateway, DNS preferito e alternativo. Applicazione con conferma dei comandi e ripristino.");
             return b;
         }

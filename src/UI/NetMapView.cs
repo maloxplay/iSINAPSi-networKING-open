@@ -78,14 +78,16 @@ namespace ISinapsiNetworking.UI
         public (double x, double y) ToWorld(Point p) => ((p.X - PanX) / Zoom, (p.Y - PanY) / Zoom);
         public Point ToScreen(double x, double y) => new Point(PanX + x * Zoom, PanY + y * Zoom);
 
+        public static (double zoom, double panX, double panY) ComputeFit(double viewW, double viewH, (double l, double t, double r, double b) b, double pad = 20)
+            => NetMap.ComputeFit(viewW, viewH, b, pad);
+
         /// <summary>Adatta zoom e posizione perché tutta la mappa stia nella finestra.</summary>
         public void Fit()
         {
             if (_doc == null || Bounds.Width < 10 || Bounds.Height < 10) { _needFit = true; return; }
             _needFit = false;
-            var b = NetMap.Bounds(_doc); double bw = b.r - b.l, bh = b.b - b.t;
-            Zoom = Math.Clamp(Math.Min((Bounds.Width - 20) / bw, (Bounds.Height - 20) / bh), 0.2, 1.6);
-            PanX = (Bounds.Width - bw * Zoom) / 2 - b.l * Zoom; PanY = (Bounds.Height - bh * Zoom) / 2 - b.t * Zoom;
+            var b = NetMap.Bounds(_doc);
+            (Zoom, PanX, PanY) = ComputeFit(Bounds.Width, Bounds.Height, b, 20);
             InvalidateVisual();
         }
         private bool _needFit = true;

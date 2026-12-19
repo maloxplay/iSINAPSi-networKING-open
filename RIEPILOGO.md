@@ -1,9 +1,9 @@
 # RIEPILOGO — iSINAPSi | networKING (open source edition)
 
-**Versione:** 16.18 (`0.1.0-alpha16.18-gpl` nel .csproj) · **Licenza:** GPL-3.0-only · **Marchi:** vedi TRADEMARKS.md · **CLA:** CLA.md
+**Versione:** 16.21 (`0.1.0-alpha16.21-gpl` nel .csproj) · **Licenza:** GPL-3.0-only · **Marchi:** vedi TRADEMARKS.md · **CLA:** CLA.md
 
 ## Cos'è
-Parte dei **primi software creati nel piccolo Comune di Sigillo (PG)**. App **portable** per Windows 10/11 x64 e Linux x64 (Avalonia, .NET 10), single-file, nessuna installazione: la cartella dati nasce accanto all'eseguibile. Build anche per macOS x64/arm64 (non firmata).
+Parte dei **primi software creati nel piccolo Comune di Sigillo (PG)**. App **portable** per Windows 10/11 (x64 e ARM64), macOS (Apple Silicon e Intel) e Linux x64 (Avalonia, .NET 10), single-file, nessuna installazione: la cartella dati nasce accanto all'eseguibile. Build anche per macOS x64/arm64 (non firmata).
 
 ## Funzioni dell'edizione open source
 - **TVCC (ONVIF e RTSP)**: scoperta telecamere/NVR/DVR via ARP/OUI/ONVIF, verifica flussi, anteprima video, generatore VLC/go2rtc/Frigate/Home Assistant/ffmpeg, credenziali portatili cifrate AES-256

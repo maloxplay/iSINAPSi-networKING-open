@@ -18,12 +18,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>it</string>
-  <key>CFBundleDisplayName</key><string>iSINAPSi networKING</string>
+  <key>CFBundleDisplayName</key><string>iSINAPSi | networKING</string>
   <key>CFBundleExecutable</key><string>${EXE}</string>
   <key>CFBundleIconFile</key><string>app</string>
   <key>CFBundleIdentifier</key><string>eu.isinapsi.networking</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-  <key>CFBundleName</key><string>iSINAPSi networKING</string>
+  <key>CFBundleName</key><string>iSINAPSi | networKING</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>${VERSION}</string>
@@ -78,8 +78,30 @@ Al primo avvio l'app chiede due accettazioni distinte e obbligatorie: la licenza
 d'uso (con esclusione di garanzia e limitazione di responsabilità) e
 l'approvazione specifica delle clausole ai sensi degli artt. 1341-1342 c.c.
 
-Il collaudo dell'interfaccia grafica su un Mac reale è ancora da fare.
+Include backend Wi-Fi nativo macOS (system_profiler / networksetup), Strumenti di sistema macOS e anteprima comandi networksetup.
+Con l'aiuto e la collaborazione di Simone Gubinelli.
 TXT
-rm -f "$ZIP"; (cd "$STAGE" && zip -q -9 -X -r -y "$ZIP" .)
+rm -f "$ZIP"
+if command -v zip >/dev/null 2>&1; then
+  (cd "$STAGE" && zip -q -9 -X -r -y "$ZIP" .)
+else
+  python3 - "$STAGE" "$ZIP" <<'PY'
+import os, sys, zipfile
+stage, out = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+    for root, dirs, files in os.walk(stage):
+        dirs.sort(); files.sort()
+        for f in files:
+            full = os.path.join(root, f)
+            rel = os.path.relpath(full, stage)
+            st = os.lstat(full)
+            zi = zipfile.ZipInfo(rel)
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.create_system = 3
+            zi.external_attr = (st.st_mode & 0xFFFF) << 16
+            with open(full, "rb") as fp:
+                zf.writestr(zi, fp.read())
+PY
+fi
 rm -rf "$STAGE"
 echo "creato $ZIP"

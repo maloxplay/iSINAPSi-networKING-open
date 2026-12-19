@@ -57,7 +57,7 @@ static class Alpha1610Ui
         Dispatcher.UIThread.RunJobs();
         True(scopo != null && scopo.TextAlignment == TextAlignment.Justify, "Informazioni: scopo giustificato");
         var it = string.Join("\n", w2.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text ?? ""));
-        True(it.Contains("iSINAPSi | networKING") && it.Contains("0.1.0-alpha16.18-gpl"), "Informazioni: nome «iSINAPSi | networKING» e versione");
+        True(it.Contains("iSINAPSi | networKING") && it.Contains("0.1.0-alpha16.21-gpl"), "Informazioni: nome «iSINAPSi | networKING» e versione");
         Shot(w2, "informazioni-scopo.png");
         var tab = Find<TabItem>(w2, "info-tab-glossario");
         True(tab != null && (tab.Header?.ToString() ?? "") == "Glossario", "Informazioni: scheda «Glossario»");

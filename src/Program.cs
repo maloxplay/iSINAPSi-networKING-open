@@ -16,8 +16,11 @@ namespace ISinapsiNetworking
 {
     internal sealed class App : Application
     {
+        public App() { Name = Brand.Name; }
+
         public override void Initialize()
         {
+            Name = Brand.Name;
             Styles.Add(new FluentTheme());
             Styles.Add(new StyleInclude(new Uri("avares://ISinapsiNetworking/")) { Source = new Uri("avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml") });
             RequestedThemeVariant = ThemeVariant.Dark;

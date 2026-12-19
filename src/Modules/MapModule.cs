@@ -62,7 +62,7 @@ namespace ISinapsiNetworking.Modules
         internal ToggleButton LinkBtn = null!;
         internal ComboBox PrintBg = null!;
         internal bool ToolsOpen => ToolsPanel?.IsVisible == true;
-        internal void SetToolsOpen(bool open) { if (ToolsPanel == null) return; ToolsPanel.IsVisible = open; ToolsToggle.IsChecked = open; ToolsToggle.Content = open ? "▾ Strumenti mappa" : "▸ Strumenti mappa"; }
+        internal void SetToolsOpen(bool open) { if (ToolsPanel == null) return; ToolsPanel.IsVisible = open; ToolsToggle.IsChecked = open; ToolsToggle.Content = open ? "▾ Strumenti mappa" : "▸ Strumenti mappa"; if (Doc != null) Dispatcher.UIThread.Post(() => View.Fit(), DispatcherPriority.Render); }
         private CancellationTokenSource? _scan, _mon;
         private DispatcherTimer? _anim;
         internal string? LastSaved;
@@ -157,15 +157,15 @@ namespace ISinapsiNetworking.Modules
             {
                 Margin = new Thickness(8, 6, 8, 4),
                 Children = {
-                    Nic, Ui.Row(Ui.Label("Subnet manuale (CIDR)"), CidrBox, CidrHint), Ui.Row(scan, stop, sample, MonBtn, DetectBox, DetectEvery, confirm), Op,
+                    Nic, Ui.Row(Ui.Label("Subnet manuale (CIDR)"), CidrBox, CidrHint), Ui.Row(scan, stop, sample, MonBtn, DetectBox, DetectEvery, confirm),
                     Ui.Row(Ui.Label("Vista"), ViewBox, Ui.Label("Layout"), L("Albero", MapLayout.Tree, "mappa-albero"), L("Stella", MapLayout.Star, "mappa-stella"), L("Griglia", MapLayout.Grid, "mappa-a-griglia"), reset, SnapBox, LabelsBox, fit, zin, zout),
                     Ui.Row(Ui.Label("Collegamenti"), delAll, Ui.Label("Clic su una linea: tipo, colore, elimina")),
                     Ui.Row(Ui.Label("Selezione"), AlignBox, distH, distV, lockB, group, ungroup),
                     Ui.Row(save, saveAs, open, Ui.Label("Stampa"), Paper, Orient, Ui.Label("Sfondo stampa"), PrintBg, preview, png, svg), mapHint, StyleBox,
                 }
             };
-            ToolsPanel = new Border { Name = "mappa-strumenti-pannello", IsVisible = false, BorderBrush = Ui.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 0, 6), Child = toolsInner };
-            var top = new StackPanel { Children = { compact, ToolsPanel } };
+            ToolsPanel = new Border { Name = "mappa-strumenti-pannello", IsVisible = false, BorderBrush = Ui.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 0, 6), Child = new ScrollViewer { MaxHeight = 320, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = toolsInner } };
+            var top = new StackPanel { Children = { compact, Op, ToolsPanel } };
             var table = new StackPanel { Children = { Ui.Title("Collegamenti tra apparati"), new ScrollViewer { HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, MaxHeight = 220, Content = LinkRows }, MonOp } };
             var mapBorder = new Border { BorderBrush = Ui.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Child = View, Margin = new Thickness(0, 4, 0, 8) };
             BuildMenus();
@@ -177,7 +177,7 @@ namespace ISinapsiNetworking.Modules
             Grid.SetRow(top, 0); Grid.SetRow(mapHost, 1); Grid.SetRow(table, 2); root.Children.Add(top); root.Children.Add(mapHost); root.Children.Add(table);
             Load(TryLoadJobMap() ?? null);
             _ctx.JobChanged += () => Dispatcher.UIThread.Post(() => { var d = TryLoadJobMap(); if (d != null) Load(d); });
-            return new ScrollViewer { Name = "mappa-scorri", HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = new Border { MinHeight = 1060, Child = root } };
+            return new Border { Name = "mappa-scorri", Child = root };
         }
 
         internal void Load(NetMapDoc? d)
@@ -575,7 +575,7 @@ namespace ISinapsiNetworking.Modules
             var net = tnet; var targets = IpRange.Expand(net.ToString());
             if (nic == null) nic = new NicCandidate { Name = "(subnet manuale)" };
             var doc = new NetMapDoc { PrintDark = _ctx.Data.MapPrintDark, Name = "Mappa " + net, Subnet = net.ToString(), Adapter = nic.Name, Gateway = nic.Gateway, Stamp = Stamp, View = (MapView)Math.Max(0, ViewBox.SelectedIndex) };
-            SetToolsOpen(true); Load(doc); Op.ClearExport(); Op.Start($"rilevamento {net} da {nic.Name}");
+            Load(doc); Op.ClearExport(); Op.Start($"rilevamento {net} da {nic.Name}");
             _scan = new CancellationTokenSource(); var hosts = new Dictionary<uint, HostResult>();
             try
             {

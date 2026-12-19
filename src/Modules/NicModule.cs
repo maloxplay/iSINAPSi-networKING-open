@@ -167,6 +167,7 @@ namespace ISinapsiNetworking.Modules
         private TextBlock _stateHint = null!;
         private Button _reactivate = null!, _deactivate = null!;
         private CheckBox _exclude = null!; private bool _exFill;
+        internal CheckBox _showSysIfaces = null!;
         private Control _editable = null!, _actionsRow = null!;
         private Control[] _editableParts = Array.Empty<Control>();
         private Button _previewBtn = null!;
@@ -304,7 +305,7 @@ namespace ISinapsiNetworking.Modules
 
             _stateBadge = new Border { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
             _stateHint = new TextBlock { Foreground = Ui.Text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, FontSize = Ui.Fs(12.5), MaxWidth = 560 };
-            _reactivate = Ui.Btn("Riattiva scheda in Windows (UA_C)", () => _ = SetAdmin(true), true); _reactivate.Name = "nk-riattiva";
+            _reactivate = Ui.Btn(OperatingSystem.IsWindows() ? "Riattiva scheda (UA_C)" : "Riattiva scheda", () => _ = SetAdmin(true), true); _reactivate.Name = "nk-riattiva";
             ToolTip.SetTip(_reactivate, "netsh interface set interface name=\"<scheda>\" admin=enabled, eseguito come amministratore");
             _deactivate = Ui.Btn("Disattiva scheda in Windows…", () => _ = SetAdmin(false)); _deactivate.Name = "nk-disattiva";
             ToolTip.SetTip(_deactivate, "netsh interface set interface name=\"<scheda>\" admin=disabled, eseguito come amministratore, con avviso se la scheda è in uso");
@@ -419,7 +420,7 @@ namespace ISinapsiNetworking.Modules
         private void PreviewNow()
         {
             ExpandCidr(); Changed();
-            var n = _valid ? _preview.Text?.Split('\n').Count(l => l.StartsWith("netsh") || l.StartsWith("powershell")) ?? 0 : 0;
+            var n = _valid ? _preview.Text?.Split('\n').Count(l => l.StartsWith("netsh") || l.StartsWith("powershell") || l.StartsWith("networksetup") || l.StartsWith("nmcli") || l.StartsWith("ip ")) ?? 0 : 0;
             _preview.BorderBrush = Ui.Lime; _preview.BorderThickness = new Thickness(2);
             DispatcherTimer.RunOnce(() => { _preview.ClearValue(TextBox.BorderBrushProperty); _preview.ClearValue(TextBox.BorderThicknessProperty); }, TimeSpan.FromSeconds(1.5));
             _ctx.Status(_valid ? $"Anteprima aggiornata: {n} comandi. Nulla è stato applicato (\"Applica\" li esegue con UAC)." : "Anteprima: correggere gli errori indicati nella verifica.");
@@ -440,7 +441,7 @@ namespace ISinapsiNetworking.Modules
         private void ReloadNics() => _ = ReloadAsync(false);
 
         /// <summary>Elenco unito: System.Net.NetworkInformation (IP, DNS, gateway) + Get-NetAdapter (anche schede disattivate, cavo, NCSI).</summary>
-        private static List<NicRow> BuildRows(List<NicAdapterState>? ps)
+        private static List<NicRow> BuildRows(List<NicAdapterState>? ps, bool showMacSystem = false)
         {
             var rows = new List<NicRow>();
             foreach (var n in NetInfo.List())
@@ -451,9 +452,11 @@ namespace ISinapsiNetworking.Modules
                 foreach (var a in ps.Where(a => rows.All(r => r.Nome != a.Name)))
                 {
                     var st = NicState.Classify(a.AdminEnabled, a.Status, a.MediaConnected, false, Array.Empty<uint>(), a.Connectivity);
-                    if (NicState.IsReadOnly(st)) rows.Add(NicRow.FromAdapter(a)); // le altre sono filtrate apposta (loopback/tunnel)
+                    if (NicState.IsReadOnly(st)) rows.Add(NicRow.FromAdapter(a));
                 }
-            return rows.OrderBy(r => NicState.IsReadOnly(r.State) ? 1 : 0).ThenBy(r => r.Up ? 0 : 1).ThenBy(r => r.Nome).ToList();
+            if (OperatingSystem.IsMacOS() && !showMacSystem)
+                rows = rows.Where(r => !ISinapsiNetworking.Net.NicSelect.IsMacSystemInterface(r.Nome)).ToList();
+            return rows.OrderBy(r => NicState.IsReadOnly(r.State) ? 1 : 0).ThenBy(r => ISinapsiNetworking.Net.NicSelect.InterfacePriority(r.Nome, r.Descrizione)).ThenBy(r => r.Up ? 0 : 1).ThenBy(r => r.Nome).ToList();
         }
 
         private static string Key(IEnumerable<NicRow> rows) => string.Join(";", rows.Select(r => $"{r.Nome}|{r.Stato}|{r.Velocita}|{r.Ipv4}|{r.Mac}|{r.HasGateway}"));
@@ -467,7 +470,7 @@ namespace ISinapsiNetworking.Modules
                 List<NicAdapterState>? ps = null;
                 if (_ctx.Os.Nic.IsAvailable) { ps = await _ctx.Os.Nic.GetAdapterStatesAsync(); _lastPs = DateTime.Now; }
                 if (_frozen) return;
-                var rows = BuildRows(ps);
+                var rows = BuildRows(ps, _showSysIfaces?.IsChecked == true);
                 Notify(rows);
                 _addresses = NetInfo.AllAddresses();
                 if (auto && Key(rows) == Key(_rows)) { if (Selected is NicRow sr && rows.FirstOrDefault(x => x.Nome == sr.Nome) is NicRow nr) { sr.Nic = nr.Nic; sr.Info = nr.Info; sr.Current = nr.Current; sr.Ips = nr.Ips; } return; }
@@ -478,7 +481,7 @@ namespace ISinapsiNetworking.Modules
                 _grid.SelectedItem = _rows.FirstOrDefault(r => r.Nome == cur) ?? _rows.FirstOrDefault();
                 if (_grid.SelectedItem != null) _grid.ScrollIntoView(_grid.SelectedItem, null);
                 if (!auto) _ = ReadVlansAsync();
-                if (_rows.Count == 0) { _info.Text = "Nessuna interfaccia di rete utilizzabile trovata.\nSe una scheda è disattivata e non compare, riattivarla da Pannello di controllo › Connessioni di rete (ncpa.cpl)."; _panelTitle.Text = "Nessuna scheda selezionata"; }
+                if (_rows.Count == 0) { _info.Text = "Nessuna interfaccia di rete utilizzabile trovata.\nSe una scheda è disattivata e non compare, riattivarla da Impostazioni › Connessioni di rete."; _panelTitle.Text = "Nessuna scheda selezionata"; }
             }
             catch (Exception ex)
             {
@@ -634,7 +637,7 @@ namespace ISinapsiNetworking.Modules
                 _checks.Children.Add(new TextBlock { Text = sym + "  " + text, Foreground = br, TextWrapping = TextWrapping.Wrap, FontSize = Ui.Fs(12) });
             }
             _valid = issues.All(i => i.level != NicIssueLevel.Error);
-            try { _preview.Text = _valid ? string.Join("\n", p.BuildNetshCommands(nic)) : "(correggere gli errori per vedere i comandi)"; }
+            try { _preview.Text = _valid ? string.Join("\n", p.BuildPlatformCommands(nic)) : "(correggere gli errori per vedere i comandi)"; }
             catch (Exception ex) { _preview.Text = ex.Message; _valid = false; }
 #if MOCKUP
             var canApply = _valid; // solo immagini di esempio: pulsanti come su Windows
@@ -715,7 +718,7 @@ namespace ISinapsiNetworking.Modules
         private static string DisableWarning(NicRow r, List<string> reasons, IEnumerable<string> cmds) =>
             (reasons.Count > 0
                 ? $"⚠ ATTENZIONE: la scheda \"{r.Nome}\" è IN USO:\n• " + string.Join("\n• ", reasons) +
-                  "\n\nSe stai lavorando da remoto potresti non riuscire più a raggiungere questo host. Per riattivarla: \"Riattiva\" in questa vista oppure Pannello di controllo › Connessioni di rete (ncpa.cpl).\n\n"
+                  "\n\nSe stai lavorando da remoto potresti non riuscire più a raggiungere questo host. Per riattivarla: \"Riattiva\" in questa vista oppure Impostazioni › Connessioni di rete.\n\n"
                 : "") +
             $"Disattivare la scheda \"{r.Nome}\"?\n\nComandi eseguiti come amministratore:\n" + string.Join("\n", cmds);
 

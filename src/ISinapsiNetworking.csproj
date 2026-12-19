@@ -16,10 +16,10 @@
     <DebugType>none</DebugType>
     <SatelliteResourceLanguages>it;en</SatelliteResourceLanguages>
 
-    <Version>0.1.0-alpha16.18-gpl</Version>
+    <Version>0.1.0-alpha16.21-gpl</Version>
     <FileVersion>0.1.0.16</FileVersion>
     <AssemblyVersion>0.1.0.16</AssemblyVersion>
-    <InformationalVersion>0.1.0-alpha16.18-gpl</InformationalVersion>
+    <InformationalVersion>0.1.0-alpha16.21-gpl</InformationalVersion>
     <Product>iSINAPSi networKING</Product>
     <AssemblyTitle>iSINAPSi networKING</AssemblyTitle>
     <Company>iSINAPSi</Company>

@@ -20,8 +20,8 @@ namespace ISinapsiNetworking.Net
     /// <summary>Stato del permesso di localizzazione richiesto da Windows 11 24H2 per leggere le reti Wi-Fi (non usiamo la posizione).</summary>
     public sealed class WifiPermission
     {
-        public bool Required, Denied; public string Detail = "";
-        public string Text => !Required ? "" : Denied
+        public bool Required, Denied; public string Detail = ""; public string CustomText = "";
+        public string Text => !string.IsNullOrEmpty(CustomText) ? CustomText : !Required ? "" : Denied
             ? "Windows 11 24H2 e successivi: l'elenco delle reti Wi-Fi è bloccato perché il permesso di localizzazione per le app desktop è disattivato. " +
               "Il programma NON usa la posizione (nessuna geolocalizzazione): Windows però lega la lettura delle reti Wi-Fi a quel permesso. " +
               "Attiva Impostazioni › Privacy e sicurezza › Posizione › «Consenti alle app desktop di accedere alla posizione», poi ripeti la scansione."
